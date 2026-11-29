@@ -63,6 +63,20 @@ PROSE_CASES=(
   'コマンドを 「打つ」|repo-scan の打ち方を書く。|読点を打つ位置を決める。'
   'コマンドを 「打つ」|同じ引数で打ち直す。|先に手を打つ。'
   'コマンドを 「打つ」|setup を打った後に確かめる。|打ち合わせで決める。'
+  'root を 「根」|git の根で実行する。|git の根拠を示す。'
+  'root を 「根」|worktree の根にファイルを置く。|worktree の根本原因を調べる。'
+  'root を 「根」|リポジトリの根を探す。|この慣習が worktree の運用に根付く。'
+  'root を 「根」|repository の根を返す。|リポジトリの保守には根気が要る。'
+  'root を 「根」|このディレクトリを根として扱う。|倉庫の屋根として使う。'
+  'root を 「根」|そのディレクトリは根でない。|git の root で実行する。'
+  'root を 「根」|ディレクトリの根から探す。|リポジトリの根深い問題を直す。'
+  'root を 「根」|プロジェクトの根、つまり最上位を見る。|プロジェクトの根っこにある課題を探す。'
+  'root を 「根」|workspace の根へ移る。|ツリーの根から葉へたどる。'
+)
+
+# 書き換え例を確かめる prh-prose のルール: PROSE_CASES の指摘文に含まれる語|一致した文字列 => expected
+REWRITE_CASES=(
+  'root を 「根」|根 => root'
 )
 
 setup_file() {
@@ -127,6 +141,28 @@ check_prose_cases() {
   return "$failed"
 }
 
+# check_rewrite_cases -> REWRITE_CASES の語を持つ PROSE_CASES の検出する文で、
+#   指摘文の 1 行目が書き換え例と違うケースを列挙して失敗する
+check_rewrite_cases() {
+  local c key head i got failed=0
+  for c in "${REWRITE_CASES[@]}"; do
+    key="${c%%|*}"
+    head="${c#*|}"
+    for i in "${!PROSE_CASES[@]}"; do
+      [ "${PROSE_CASES[$i]%%|*}" = "$key" ] || continue
+      got=$(jq -r --arg file "prose-pos-$i.md" --arg key "$key" \
+        '[.remaining_issues[] | select((.filePath | endswith("/" + $file)) and .ruleId == "prh"
+          and (.message | contains($key))) | .message | split("\n")[0]] | join(",")' \
+        "$RESULT")
+      if [ "$got" != "$head" ]; then
+        printf '%s: prose-pos-%s の書き換え例が「%s」(期待は「%s」)\n' "$key" "$i" "$got" "$head"
+        failed=1
+      fi
+    done
+  done
+  return "$failed"
+}
+
 @test "autofix は半角の句読点を全角へ揃える" {
   # 文字クラスにまとめると、C ロケールでは漢字のバイト列にも一致する
   run grep -cF '｡' "$FIXTURES/two-sentences.md"
@@ -163,4 +199,8 @@ check_prose_cases() {
 
 @test "prh-prose の語彙ルールは比喩でない用法と書き換え後の文を検出しない" {
   check_prose_cases neg 0
+}
+
+@test "prh-prose の直訳語ルールは書き換え例に原語を示す" {
+  check_rewrite_cases
 }
