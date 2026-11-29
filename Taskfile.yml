@@ -27,9 +27,9 @@ tasks:
       - golangci-lint run
 
   lint:shell:
-    desc: シェルスクリプトと bats を shellcheck で点検する
+    desc: 追跡しているシェルスクリプトと bats を shellcheck で点検する
     cmds:
-      - find . \( -name '*.sh' -o -name '*.bats' -o -name '*.bash' \) -not -path './tmp/*' -not -path './.git/*' -print0 | xargs -0 shellcheck
+      - git ls-files -z -- '*.sh' '*.bats' '*.bash' | xargs -0 shellcheck
 
   validate:
     desc: plugin の manifest と､JSON / YAML の schema を検証する
