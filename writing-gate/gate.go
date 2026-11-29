@@ -175,7 +175,7 @@ type Transcript struct {
 	Edited []EditedFile
 	// Seen は過去の block reason に載せた指摘 ID｡同じ指摘を 2 度出さないために使う｡
 	Seen map[string]bool
-	// GateOff はユーザーが /japanese-writer:gate-off を打ち、gate-on で戻していない状態｡
+	// GateOff はユーザーが /japanese-writer:gate-off を入力し、gate-on で戻していない状態｡
 	GateOff bool
 }
 
