@@ -71,12 +71,16 @@ medium: ADR
 
 | 置き場 | パス | 例 |
 |----|----|----|
-| `prh-notation.yml` | textlint-check の `configs/` | 全角アラビア数字、全角チルダ |
+| `prh-notation.yml` | `skills/textlint-check/configs/` | 全角アラビア数字、全角チルダ |
 | `prh-prose.yml` | 同上 | 英文略号、「あなた」、空虚なリンクテキスト |
-| writing-gate のルール | `~/.claude/writing-gate-rules.json` (端末固有) または `${CLAUDE_PLUGIN_ROOT}/writing-gate/internal/rules/rules.json` (リポジトリ) | 制作過程の痕跡、却下案の痕跡、語尾の連続の閾値 |
+| writing-gate のルール | `~/.claude/writing-gate-rules.json` (端末固有) または `writing-gate/internal/rules/rules.json` | 制作過程の痕跡、却下案の痕跡、語尾の連続の閾値 |
 
-端末で試したいだけなら `~/.claude/writing-gate-rules.json` に書く。定着したら writing-gate の
-`internal/rules/rules.json` へ移してリポジトリへ入れる。
+パスは `~/.claude/` で始まるものを除き、usadamasa/japanese-writer のリポジトリからの相対パスになる。
+本スキルの `${CLAUDE_PLUGIN_ROOT}` で始まるパスはインストール済みの plugin を指し、読むときと実行するときに使う。
+ルールの編集はリポジトリ側で行う。
+
+端末で試したいだけなら `~/.claude/writing-gate-rules.json` に書く。定着したら usadamasa/japanese-writer の
+`writing-gate/internal/rules/rules.json` へ移してコミットする。
 
 ルールファイルの形・マージの規則・無効化と除外の書式は `${CLAUDE_PLUGIN_ROOT}/writing-gate/README.md` にある。
 
@@ -177,11 +181,13 @@ xargs "${CLAUDE_PLUGIN_DATA}/bin/writing-gate" scan --format json < ./tmp/mdlist
 
 `rm ./tmp/probe.md ./tmp/probe.json ./tmp/mdlist.txt ./tmp/all.json` で probe を消す。
 
-足したルールは、textlint-check の config と writing-gate を持つリポジトリでコミットする。
+足したルールは usadamasa/japanese-writer でコミットする。
+textlint-check の config と writing-gate はこのリポジトリにある。
 writing-gate の `rules.json` を変えたら再ビルドが要る。埋め込みなので、ビルドしないと反映されない。
 配布した版へは、利用者の次のセッションの開始時に SessionStart hook が入力の差分を見てビルドし直す。
 
-そのリポジトリが今の cwd と違うときは、そのリポジトリを cwd にした別セッションを立てて作業する。
+今の cwd が usadamasa/japanese-writer でないときは、usadamasa/japanese-writer を cwd にした別セッションを立てて作業する。
+plugin cache のパス (`~/.claude/plugins/cache/...`) にある marketplace の名前は、コミット先のリポジトリを示さない。
 `git -C` や `cd` で書き込み系の git を向ける代用はしない。`cd` は cwd の字面が合わず sandbox 内に
 落ち、`-C` 前置は照合から外れるため、guard hook が拒む。手動 worktree での代用もしない。
 
