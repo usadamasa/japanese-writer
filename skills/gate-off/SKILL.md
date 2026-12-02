@@ -25,4 +25,4 @@ Claude が Skill ツールで呼んだものは数えない。止めるかどう
 
 - 無効化コメント (`<!-- writing-gate-disable -->`) や `~/.claude/writing-gate.json` を書く。
   この skill はセッション限りの停止で、ファイルや設定には触れない
-- 自分で `/japanese-writer:gate-off` を呼ぶ。効かないうえ、止める判断をユーザーから奪う
+- ユーザーに頼まれずに `/japanese-writer:gate-off` を呼ぶ。効かないうえ、止める判断をユーザーから奪う
