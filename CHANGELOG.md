@@ -1,5 +1,18 @@
 # Changelog
 
+## [2026.1202.0](https://github.com/usadamasa/japanese-writer/compare/2026.1128.0...2026.1202.0) - 2026-12-02
+
+### Features
+- root を「根」と直訳した文を prh-prose で検出する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/172
+- コマンドを「打つ」の連用形も prh-prose で拾う by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/173
+- prh-prose に「〜に/で許されない」の受身を検出するルールを追加する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/175
+- prh-prose に行う人を書かない「自分で」と「道具」を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/180
+### Bug Fixes
+- lint:shell の対象を git が追跡するファイルに絞る by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/170
+### Documentation
+- GateOff のコメントで gate-off を「打ち」と書かない by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/174
+- writing-feedback: ルールのコミット先を usadamasa/japanese-writer と名前で書く by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/176
+
 ## [2026.1128.0](https://github.com/usadamasa/japanese-writer/compare/2026.1122.1...2026.1128.0) - 2026-11-28
 
 ### Features
