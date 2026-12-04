@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026.1204.0](https://github.com/usadamasa/japanese-writer/compare/2026.1202.0...2026.1204.0) - 2026-12-04
+
+### Features
+- textlint-run.sh を plugin の bin/ から data の bin/ へ移す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/183
+- prh-prose に時間の範囲を「内側」と書く文を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/182
+### Documentation
+- 仕様書の規範を「約束」から「仕様が保証する」へ書き換える by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/178
+
 ## [2026.1202.0](https://github.com/usadamasa/japanese-writer/compare/2026.1128.0...2026.1202.0) - 2026-12-02
 
 ### Features
