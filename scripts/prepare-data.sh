@@ -4,7 +4,11 @@ set -euo pipefail
 # plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) に、hook と crit が使うものを用意する。
 #
 #   1. crit の approve 後 prompt を data の crit/ へ複製する (~/.crit のリンク先を版に依らず固定する)
-#   2. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
+#   2. textlint-run.sh を data の bin/ へ複製する
+#   3. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
+#
+# textlint-run.sh を plugin の bin/ に置かないのは、claude.ai が bin/ にファイルを持つ plugin を
+# 受け付けないため。skill は data の bin/ の固定パスで呼び、sandbox の excludedCommands にもそのパスで載せる。
 #
 # plugin root (${CLAUDE_PLUGIN_ROOT}) は版ごとに別のディレクトリになり、update のたびに
 # 中身が入れ替わる。data は update をまたいで残るので、ここへ置けば張り直しが要らない。
@@ -77,6 +81,8 @@ GATE="$BIN_DIR/writing-gate"
 STAMP="$BIN_DIR/.inputs.cksum"
 CRIT_SRC="$ROOT/crit/on_finish_approved.md"
 CRIT_DST="$DATA/crit/on_finish_approved.md"
+TEXTLINT_SRC="$ROOT/scripts/textlint-run.sh"
+TEXTLINT_DST="$BIN_DIR/textlint-run.sh"
 
 # input_cksum -> ビルドの入力の cksum を 1 行で返す。パスは root からの相対にして、
 # 版ごとに置き場が変わっても中身が同じなら同じ値にする
@@ -135,13 +141,16 @@ if [ "$CHECK" = true ]; then
   if ! cmp -s "$CRIT_SRC" "$CRIT_DST"; then
     gaps+=("data の crit の prompt が今の版と違います: $CRIT_DST")
   fi
+  if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
+    gaps+=("data の textlint-run.sh が今の版と違います: $TEXTLINT_DST")
+  fi
   if [ "${#gaps[@]}" -gt 0 ]; then
     for gap in "${gaps[@]}"; do
       printf 'prepare-data: 欠け: %s\n' "$gap" >&2
     done
     exit 1
   fi
-  say "点検 ok: writing-gate と crit の prompt は準備済みです: $GATE"
+  say "点検 ok: writing-gate と crit の prompt と textlint-run.sh は準備済みです: $GATE"
   exit 0
 fi
 
@@ -157,7 +166,19 @@ if ! cmp -s "$CRIT_SRC" "$CRIT_DST"; then
 fi
 
 # ---------------------------------------------------------------------------
-# 2. writing-gate
+# 2. textlint-run.sh
+# ---------------------------------------------------------------------------
+if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
+  mkdir -p "$BIN_DIR" || die "ディレクトリを作成できません: $BIN_DIR"
+  # 実行中の textlint-run.sh を途中で書き換えないよう、隣へ書いてから置き換える
+  cp "$TEXTLINT_SRC" "$TEXTLINT_DST.tmp" || die "textlint-run.sh を複製できません: $TEXTLINT_DST"
+  chmod +x "$TEXTLINT_DST.tmp" || die "textlint-run.sh に実行権限を付けられません: $TEXTLINT_DST"
+  mv -f "$TEXTLINT_DST.tmp" "$TEXTLINT_DST" || die "textlint-run.sh を置き換えられません: $TEXTLINT_DST"
+  say "textlint-run.sh を更新しました: $TEXTLINT_DST"
+fi
+
+# ---------------------------------------------------------------------------
+# 3. writing-gate
 # ---------------------------------------------------------------------------
 if ! inputs=$(input_cksum); then
   die "ビルドの入力の cksum を計算できません: $ROOT"
