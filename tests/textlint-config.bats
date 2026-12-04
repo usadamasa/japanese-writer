@@ -123,7 +123,7 @@ setup_file() {
     printf '# doc\n\n%s\n' "${rest#*|}" >"$dir/prose-neg-$i.md"
   done
 
-  "$REPO_ROOT/bin/textlint-run.sh" \
+  "$REPO_ROOT/scripts/textlint-run.sh" \
     --config "$REPO_ROOT/skills/textlint-check/configs/base.textlintrc.json" \
     --output "$RESULT" \
     "$dir"/*.md
