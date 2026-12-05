@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026.1205.0](https://github.com/usadamasa/japanese-writer/compare/2026.1204.0...2026.1205.0) - 2026-12-05
+
+### Dependencies
+- chore(deps): Bump nixpkgs from `2786a2a` to `78cc855` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/181
+
 ## [2026.1204.0](https://github.com/usadamasa/japanese-writer/compare/2026.1202.0...2026.1204.0) - 2026-12-04
 
 ### Features
