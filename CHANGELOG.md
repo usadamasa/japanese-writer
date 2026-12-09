@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.1208.0](https://github.com/usadamasa/japanese-writer/compare/2026.1204.0...2026.1208.0) - 2026-12-08
+
+### Features
+- prh-prose に「省けない」と「本物の」を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/186
+### Dependencies
+- chore(deps): Bump nixpkgs from `2786a2a` to `78cc855` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/181
+
 ## [2026.1204.0](https://github.com/usadamasa/japanese-writer/compare/2026.1202.0...2026.1204.0) - 2026-12-04
 
 ### Features
