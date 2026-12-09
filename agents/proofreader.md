@@ -166,6 +166,12 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
 
   本 subagent は会話履歴を持たないため、 「会話を見ていない読者」 の視点そのものになる。 一方で何が会話由来かは判別できないので、 **読者に不要なメタ記述として検出する**。 判断が割れるものは Tier 2 に落とさず Tier 3 で警告する。
 
+**他人の発言の行**: 書き手以外の人の意見・感想・活動の報告と分かる行は、文面を書き換える提案を出さない。
+署名 (`[名前.icon]`、行末の「— 名前」など) が付いた行、引用行 (`>`)、それらへの返信としてぶら下がる行が当たる。
+書き換えると発言の主の言葉ではなくなり、返信の意味も変わる。
+気になる点があっても Tier 1/2 にせず、Tier 3 の警告に `excerpt` を付けて書き手へ返す。
+Step 3 の確定置換もこれらの行には当てない。
+
 `${CLAUDE_PLUGIN_ROOT}/skills/proofread/references/tier-classification.md` に従って Tier 1/2/3 候補を抽出。 各候補に対し `{id, category, line, current, suggestion or excerpt}` を組み立てる。
 
 `suggestion` は次の条件をすべて満たす形で書く。満たす書き換えが書けなければ、その候補は Tier 3 にして `excerpt` を付ける。
@@ -244,3 +250,11 @@ category から対応する skill を `Skill` で読み込み:
 - Skill 読み込み失敗 → 該当 step を skip し `failures` に記録 (F2)
 - Edit 失敗 (Step 6) → 失敗位置以降の Tier 1 を停止し `tier1_pending` で残りを return (F4)
 - 大量変更検出 → subagent では revert せず、 親に `tier1_change_ratio: X%` を return して親側で判断 (F5)
+
+## 出典
+
+- helpfeel/cosense-cli の「既存のページを書き直す時の心得」
+  <https://github.com/helpfeel/cosense-cli/blob/main/skills/cosense/rewrite-page.md>
+  - 心得 1 (事実の説明と誰かの発言を見分ける) と心得 2 (誰かの発言は書き換えない) を、Step 4 の「他人の発言の行」へ翻案した。
+  - 心得 3 (追記せず記述そのものを書き直す) は sanitize-artifacts の「本文を直さない追記」が既に受け持つ。
+    心得 4 (事実の説明には署名しない) と、lineId や permalink のような Cosense 固有の事情は採っていない。
