@@ -93,6 +93,24 @@ func TestCheckPhrases(t *testing.T) {
 			want:   false,
 		},
 		{
+			name:   "件数を予告するだけの前置きの行を拾う",
+			src:    "懸念は次の 3 点｡\n\n- 費用\n- 期間\n- 体制\n",
+			wantID: "count-preface-line",
+			want:   true,
+		},
+		{
+			name:   "コロンで受ける箇条書きの導入は拾わない",
+			src:    "懸念は次の 3 点:\n\n- 費用\n- 期間\n- 体制\n",
+			wantID: "count-preface-line",
+			want:   false,
+		},
+		{
+			name:   "件数の後に内容が続く文は拾わない",
+			src:    "出せる指示は次の 3 つ｡親から促さず、出てきたときだけ受ける｡\n",
+			wantID: "count-preface-line",
+			want:   false,
+		},
+		{
 			name:   "コードブロック内は対象外",
 			src:    "説明の文｡\n\n```\nご指示のとおり\n```\n",
 			wantID: "process-leak",
