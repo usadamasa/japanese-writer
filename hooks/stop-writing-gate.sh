@@ -12,6 +12,7 @@ set -euo pipefail
 # proofread skill の担当で、そちらは明示的に呼ぶ。
 #
 # ブロックのループは stop_hook_active で止める。2 度目の Stop では判定しない。
+# バイナリが無いときは止めず、md を書いたセッションでだけ利用者へ知らせる。
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -40,9 +41,24 @@ fi
 # バイナリは SessionStart hook が data ディレクトリへビルドする (plugin root は版ごとに変わる)
 BIN="${CLAUDE_PLUGIN_DATA:-}/bin/writing-gate"
 if [ -z "${CLAUDE_PLUGIN_DATA:-}" ] || [ ! -x "$BIN" ]; then
-  # 未ビルドだと文章のゲートが丸ごと無効になる。黙って通さず、その事実を報告する。
-  jq -cn --arg r "writing-gate が見つかりません ($BIN)｡文章の完了ゲートが無効な状態です｡セッション開始時の自動ビルドが失敗しています｡/japanese-writer:setup を実行して原因を確認してください｡" \
-    '{"decision":"block","reason":$r}'
+  # 未ビルドだと文章のゲートが丸ごと無効になる。md を書いたセッションでは黙って通さず、
+  # その事実を systemMessage で利用者へ知らせる。文書の不備ではないので完了は止めない。
+  # 判定は gate の editTools と .md 接尾辞に合わせる。除外と gate-off はバイナリにしか無いため見ず、
+  # 知らせすぎる側に倒す。
+  if ! WROTE_MD=$(jq -nR '
+      any(inputs | fromjson? | objects
+        | select((.type == "user" and (.isMeta | not)) | not)
+        | .message.content? | arrays | .[] | objects
+        | select(.type == "tool_use" and (.name | IN("Write", "Edit", "MultiEdit", "NotebookEdit")))
+        | .input.file_path? | strings;
+        endswith(".md"))' < "$TRANSCRIPT_PATH" 2>&1); then
+    log_error "transcript から markdown の書き込みを判定できません: $WROTE_MD"
+    exit 0
+  fi
+  if [ "$WROTE_MD" = "true" ]; then
+    jq -cn --arg m "writing-gate が見つかりません ($BIN)｡このセッションで書いた markdown は点検されていません｡セッション開始時の自動ビルドが失敗しています｡/japanese-writer:setup を実行して原因を確認してください｡" \
+      '{"systemMessage":$m}'
+  fi
   exit 0
 fi
 
