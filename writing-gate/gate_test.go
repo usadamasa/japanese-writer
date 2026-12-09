@@ -422,7 +422,6 @@ func TestRunGate(t *testing.T) {
 		runErr := runGate([]string{
 			"--transcript", transcript,
 			"--config", gateConfig,
-			"--rules", filepath.Join(dir, "no-rules.json"),
 		})
 		_ = w.Close()
 		os.Stdout = stdout

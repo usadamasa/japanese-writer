@@ -49,24 +49,15 @@ func main() {
 
 func usage() {
 	fmt.Fprint(os.Stderr, `usage:
-  writing-gate scan [--format json|text] [--rules PATH] FILE...
+  writing-gate scan [--format json|text] FILE...
       指定した .md を点検し、検出結果を出力する｡
 
-  writing-gate gate --transcript PATH [--config PATH] [--rules PATH]
+  writing-gate gate --transcript PATH [--config PATH]
       transcript から今セッションで編集された .md を拾って点検し、
       severity=error が残っていれば Stop hook 用の block JSON を stdout へ出す｡
       前回の block に載せた指摘は出さない｡ユーザーが /japanese-writer:gate-off を
       入力していれば点検しない｡
 `)
-}
-
-// defaultRulesPath は追加ルールの既定の置き場｡無くてもよい｡
-func defaultRulesPath() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(home, ".claude", "writing-gate-rules.json")
 }
 
 // defaultConfigPath は除外設定の既定の置き場｡無くてもよい｡
@@ -81,7 +72,6 @@ func defaultConfigPath() string {
 func runScan(args []string) error {
 	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
 	format := fs.String("format", "text", "出力形式 (json | text)")
-	rulesPath := fs.String("rules", defaultRulesPath(), "追加ルール JSON のパス")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -90,7 +80,7 @@ func runScan(args []string) error {
 		return fmt.Errorf("点検対象を 1 つ以上指定してください")
 	}
 
-	rs, err := rules.LoadRules(*rulesPath)
+	rs, err := rules.LoadRules()
 	if err != nil {
 		return err
 	}

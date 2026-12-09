@@ -73,16 +73,13 @@ medium: ADR
 |----|----|----|
 | `prh-notation.yml` | `skills/textlint-check/configs/` | 全角アラビア数字、全角チルダ |
 | `prh-prose.yml` | 同上 | 英文略号、「あなた」、空虚なリンクテキスト |
-| writing-gate のルール | `~/.claude/writing-gate-rules.json` (端末固有) または `writing-gate/internal/rules/rules.json` | 制作過程の痕跡、却下案の痕跡、語尾の連続の閾値 |
+| writing-gate のルール | `writing-gate/internal/rules/rules.json` | 制作過程の痕跡、却下案の痕跡、語尾の連続の閾値 |
 
-パスは `~/.claude/` で始まるものを除き、usadamasa/japanese-writer のリポジトリからの相対パスになる。
+パスは usadamasa/japanese-writer のリポジトリからの相対パスになる。
 本スキルの `${CLAUDE_PLUGIN_ROOT}` で始まるパスはインストール済みの plugin を指し、読むときと実行するときに使う。
-ルールの編集はリポジトリ側で行う。
+ルールの編集はリポジトリ側で行い、コミットする。
 
-端末で試したいだけなら `~/.claude/writing-gate-rules.json` に書く。定着したら usadamasa/japanese-writer の
-`writing-gate/internal/rules/rules.json` へ移してコミットする。
-
-ルールファイルの形・マージの規則・無効化と除外の書式は `${CLAUDE_PLUGIN_ROOT}/writing-gate/README.md` にある。
+ルールファイルの形・無効化と除外の書式は `${CLAUDE_PLUGIN_ROOT}/writing-gate/README.md` にある。
 
 ## 書き方
 

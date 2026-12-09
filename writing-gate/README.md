@@ -56,8 +56,8 @@ textlint が拾えないものだけを見る。語彙・表記の点検は `pro
 ## 使い方
 
 ```sh
-writing-gate scan [--format json|text] [--rules PATH] FILE...
-writing-gate gate --transcript PATH [--config PATH] [--rules PATH] [--max-files N]
+writing-gate scan [--format json|text] FILE...
+writing-gate gate --transcript PATH [--config PATH] [--max-files N]
 ```
 
 `scan` は指定したファイルを点検して結果を出す。`gate` は transcript から
@@ -158,21 +158,10 @@ prh に載せられないため、ここが分担の線になる。
 }
 ```
 
+`kinds` を省略した phrase rule は、quote 以外の全行 (`body` / `heading` / `list` / `table`) に当たる。
+
 このファイルは `go:embed` でバイナリへ焼き込む。変更したら再ビルド (「検証」節) が要る。
-
-### 端末固有の追加ルール
-
-`~/.claude/writing-gate-rules.json` を置くと、埋め込みルールへマージする。
-リポジトリには入れない。端末で試して定着したら `rules.json` へ移す。
-
-マージの規則:
-
-- 同じ `id` の `phrase_rules` は `patterns` と `regexps` を追記する。
-  `message` / `guidance` / `severity` は非空なら差し替える。
-- 未知の `id` は追加する。
-- `kinds` は非空なら差し替える。省略時は quote 以外の全行 (`body` / `heading` / `list` / `table`) に当たる。
-- `metaphor_markers` は追記する。
-- `aggregates` は現れたブロックだけ差し替える。
+ルールは埋め込みの `rules.json` だけで決まり、端末ごとに足す・差し替える経路は持たない。
 
 ## 除外と無効化
 
