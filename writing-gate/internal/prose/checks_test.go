@@ -81,6 +81,18 @@ func TestCheckPhrases(t *testing.T) {
 			want:   false,
 		},
 		{
+			name:   "書き手が確かめていないことの申告を拾う",
+			src:    "作成者は仕様書を読んでおらず、記載との照合は済んでいない｡\n",
+			wantID: "author-verification-note",
+			want:   true,
+		},
+		{
+			name:   "確かめていない事柄を主語にした文は拾わない",
+			src:    "仕様書の記載との照合は確かめていない｡\n",
+			wantID: "author-verification-note",
+			want:   false,
+		},
+		{
 			name:   "コードブロック内は対象外",
 			src:    "説明の文｡\n\n```\nご指示のとおり\n```\n",
 			wantID: "process-leak",
