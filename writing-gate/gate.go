@@ -365,7 +365,6 @@ func runGate(args []string) error {
 	fs := flag.NewFlagSet("gate", flag.ContinueOnError)
 	transcript := fs.String("transcript", "", "セッション transcript (JSONL) の絶対パス")
 	configPath := fs.String("config", defaultConfigPath(), "除外設定 JSON のパス")
-	rulesPath := fs.String("rules", defaultRulesPath(), "追加ルール JSON のパス")
 	maxFiles := fs.Int("max-files", 20, "点検する .md の上限")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -374,7 +373,7 @@ func runGate(args []string) error {
 		return fmt.Errorf("--transcript は必須です")
 	}
 
-	rs, err := rules.LoadRules(*rulesPath)
+	rs, err := rules.LoadRules()
 	if err != nil {
 		return err
 	}

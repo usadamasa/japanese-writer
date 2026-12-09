@@ -10,7 +10,7 @@ import (
 // loadTestRules は埋め込みルールだけを読み込む｡
 func loadTestRules(t *testing.T) *rules.RuleSet {
 	t.Helper()
-	rs, err := rules.LoadRules("")
+	rs, err := rules.LoadRules()
 	if err != nil {
 		t.Fatalf("LoadRules: %v", err)
 	}
