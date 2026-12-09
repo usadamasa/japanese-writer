@@ -9,7 +9,7 @@ set -euo pipefail
 #
 # 成功時は何も出さない (SessionStart の stdout は会話の文脈へ足される)。
 # 失敗してもセッションは止めず、systemMessage で理由と setup を案内する。
-# ゲートが無いままなら Stop hook が完了を止めるので、黙って通ることはない。
+# ゲートが無いまま markdown を書けば Stop hook も知らせるので、黙って通ることはない。
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

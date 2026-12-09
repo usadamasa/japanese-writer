@@ -81,21 +81,84 @@ make_stop_input() {
   [[ "$output" != *"block"* ]]
 }
 
-@test "writing-gate が未ビルドなら block して setup を案内する" {
-  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
-  [ "$status" -eq 0 ]
-  [ "$(jq -r '.decision' <<< "$output")" = "block" ]
-  [[ "$(jq -r '.reason' <<< "$output")" == *"/japanese-writer:setup"* ]]
+# transcript へ tool_use 1 件の assistant 行を足す
+append_tool_use() {
+  local tool="$1" path="$2"
+  jq -cn --arg tool "$tool" --arg p "$path" \
+    '{type:"assistant",message:{role:"assistant",content:[{type:"tool_use",name:$tool,input:{file_path:$p}}]}}' \
+    >> "$TRANSCRIPT"
 }
 
-@test "CLAUDE_PLUGIN_DATA が無ければ block して setup を案内する" {
+# 完了を止めず、利用者向けの systemMessage で setup を案内したことを確かめる
+# run の status と output を引数で受ける (関数から直接読むと shellcheck が SC2031 を出す)
+assert_setup_notice_without_block() {
+  local rc="$1" out="$2"
+  [ "$rc" -eq 0 ]
+  [ "$(jq -r '.decision // ""' <<< "$out")" = "" ]
+  [[ "$(jq -r '.systemMessage' <<< "$out")" == *"/japanese-writer:setup"* ]]
+}
+
+@test "writing-gate が未ビルドでも md を書いていなければ何も出さない" {
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "writing-gate が未ビルドで md を Write したら止めずに setup を案内する" {
+  append_tool_use Write "$TEST_TMPDIR/doc.md"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  assert_setup_notice_without_block "$status" "$output"
+}
+
+@test "writing-gate が未ビルドで md を Edit したら止めずに setup を案内する" {
+  append_tool_use Edit "$TEST_TMPDIR/doc.md"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  assert_setup_notice_without_block "$status" "$output"
+}
+
+@test "writing-gate が未ビルドでも md 以外だけを書いたなら何も出さない" {
+  append_tool_use Write "$TEST_TMPDIR/main.go"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "writing-gate が未ビルドでも md を読んだだけなら何も出さない" {
+  append_tool_use Read "$TEST_TMPDIR/doc.md"
+  jq -cn --arg p "$TEST_TMPDIR/doc.md" '{type:"user",message:{role:"user",content:("\($p) を直して")}}' >> "$TRANSCRIPT"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "writing-gate が未ビルドで transcript に壊れた行があっても md の書き込みを拾う" {
+  printf 'not json\n' >> "$TRANSCRIPT"
+  append_tool_use Write "$TEST_TMPDIR/doc.md"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  assert_setup_notice_without_block "$status" "$output"
+}
+
+@test "CLAUDE_PLUGIN_DATA が無くても md を書いていなければ何も出さない" {
   write_mock_gate '{}'
   unset CLAUDE_PLUGIN_DATA
 
   run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
   [ "$status" -eq 0 ]
-  [ "$(jq -r '.decision' <<< "$output")" = "block" ]
-  [[ "$(jq -r '.reason' <<< "$output")" == *"/japanese-writer:setup"* ]]
+  [ -z "$output" ]
+}
+
+@test "CLAUDE_PLUGIN_DATA が無く md を書いたら止めずに setup を案内する" {
+  write_mock_gate '{}'
+  unset CLAUDE_PLUGIN_DATA
+  append_tool_use Write "$TEST_TMPDIR/doc.md"
+
+  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+  assert_setup_notice_without_block "$status" "$output"
 }
 
 @test "plugin root の bin/ にある writing-gate は使わない" {
