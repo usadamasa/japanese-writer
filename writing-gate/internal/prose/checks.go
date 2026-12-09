@@ -187,6 +187,10 @@ func hasJapanese(text string) bool {
 var (
 	desumasuSuffixes = []string{"ませんでした", "ましょう", "でしょう", "ません", "ました", "でした", "です", "ます"}
 
+	// requestSuffixes は依頼・命令の文末｡「い」で終わるが形容詞ではなく、
+	// である体の手順書にもですます体の文書にも現れるため、どちらにも数えない｡
+	requestSuffixes = []string{"ください", "下さい", "なさい"}
+
 	// plainEndRunes は である体の文末に立つ文字｡五段・一段の終止形、過去の「た」「だ」、
 	// 形容詞の「い」を含む｡体言止めはどれにも当たらず、判定対象から外れる｡
 	plainEndRunes = "うくぐすずつぬぶむるたいだ"
@@ -268,13 +272,18 @@ func checkStyleMix(doc *Document, rs *rules.RuleSet) []Finding {
 
 // classifyStyle は文末から文体を判定する｡体言止めなど判定できないものは空文字を返す｡
 func classifyStyle(text string) string {
-	if !hasJapanese(text) {
+	if !hasJapanese(text) || endsInQuote(text) {
 		return ""
 	}
 	trimmed := strings.TrimRight(text, "」』）)】〉>\"'　 ")
 	r := []rune(trimmed)
 	if len(r) == 0 {
 		return ""
+	}
+	for _, suf := range requestSuffixes {
+		if strings.HasSuffix(trimmed, suf) {
+			return ""
+		}
 	}
 	for _, suf := range desumasuSuffixes {
 		if !strings.HasSuffix(trimmed, suf) {
@@ -289,6 +298,18 @@ func classifyStyle(text string) string {
 		return "plain"
 	}
 	return ""
+}
+
+// endsInQuote は文末がかぎ括弧の引用の中にあるかを返す｡
+// そのとき文末の文体は引用元のもので、書き手のものではない｡
+// 引用の中の句点で割られた前半は「が閉じないまま終わるので、これも含める｡
+func endsInQuote(text string) bool {
+	t := strings.TrimRight(text, "　 ")
+	if strings.HasSuffix(t, "」") || strings.HasSuffix(t, "』") {
+		return true
+	}
+	return strings.Count(t, "「") > strings.Count(t, "」") ||
+		strings.Count(t, "『") > strings.Count(t, "』")
 }
 
 // isPoliteMasu は「ます」で終わる文の「ます」が丁寧語かを返す｡

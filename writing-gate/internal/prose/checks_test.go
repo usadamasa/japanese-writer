@@ -283,6 +283,18 @@ func TestClassifyStyle(t *testing.T) {
 		{"ここに結果を見ます", "desumasu"},
 		{"あとで通知が来ます", "desumasu"},
 		{"生成物は build 配下", ""}, // 体言止めは判定しない
+		// 依頼・命令の形は「い」で終わるが形容詞ではなく、どちらの文体でも書かれる｡
+		{"表示されたら押してください", ""},
+		{"ターミナルで Enter を押してください", ""},
+		{"~/bin に PATH を通してください", ""},
+		{"そのときは --force を付けてください", ""},
+		{"ここに名前を書いて下さい", ""},
+		{"手を洗いなさい", ""},
+		{"こちらが設定でございます", "desumasu"},
+		// 文末が引用なら、文体は引用元のもの｡
+		{"対象の文: 「設定を生成します」", ""},
+		{"対象の文: 「設定を生成します", ""}, // 引用の中の句点で割られた前半
+		{"「設定を生成します」と書く", "plain"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.text, func(t *testing.T) {
@@ -315,6 +327,91 @@ func TestCheckStyleMix(t *testing.T) {
 			"生成物はコミットした｡\nこの節は補足である｡\n"
 		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
 			t.Errorf("style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	t.Run("ですます体の文書の依頼文を混在に数えない", func(t *testing.T) {
+		src := "設定は原本から生成します｡\n生成物はコミットします｡\n検証は pre-commit が担います｡\n" +
+			"原本は config/ に置きます｡\n手順は次のとおりです｡\n\n" +
+			"表示されたら押してください｡\nターミナルで Enter を押してください｡\n" +
+			"~/bin に PATH を通してください｡\nそのときは --force を付けてください｡\n"
+		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
+			t.Errorf("style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	t.Run("である体の文書の依頼文を混在に数えない", func(t *testing.T) {
+		src := "設定を生成する｡\n原本を編集した｡\n検証は pre-commit が担う｡\n" +
+			"生成物はコミットした｡\n原本は config/ に置く｡\n表示されたら押してください｡\n"
+		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
+			t.Errorf("style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	t.Run("かぎ括弧で引用した文を混在に数えない", func(t *testing.T) {
+		src := "設定を生成する｡\n原本を編集した｡\n検証は pre-commit が担う｡\n" +
+			"生成物はコミットした｡\n原本は config/ に置く｡\n\n" +
+			"対象の文は「設定を生成します｡原本を編集しました」\n"
+		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
+			t.Errorf("style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	// writing-feedback が inbox に書く形｡原文は引用ブロックに入れる｡
+	t.Run("inbox の原文を混在に数えない", func(t *testing.T) {
+		src := "## 結論より先に却下案の比較が来ている\n\n" +
+			"- 指摘:\n" +
+			"  > 帰結の形に書き直してください｡\n" +
+			"- 返信:\n" +
+			"  > 判断に効く帰結の形に書き直しました｡読み手が選べる内容です｡\n" +
+			"  > 手順も足しました｡残りは次の PR で直します｡\n" +
+			"- 対象の文:\n" +
+			"  > 片付けるためのコマンドで、印の付いた session だけを閉じ、印の無い session は rex に触れずに拒否する｡\n" +
+			"  > バイナリは ~/.cache/agents-daemon/bin/agents-daemon に置く｡\n" +
+			"  > statusline と dream サブコマンドが ~/.cache を読む｡\n"
+		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
+			t.Errorf("style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	t.Run("である体の中のですます文を拾う", func(t *testing.T) {
+		src := strings.Repeat("設定は原本から生成する｡\n", 13) +
+			"dotfiles は chezmoi で管理します｡\n" +
+			"シークレットは 1Password で管理します｡\n" +
+			"ツールは aqua で管理します｡\n"
+		got := Check(ParseDocument("t.md", src), rs)
+		n := 0
+		for _, f := range got {
+			if f.RuleID != "style-mix" {
+				continue
+			}
+			n++
+			if !strings.HasSuffix(f.Excerpt, "管理します") {
+				t.Errorf("ですます体の文を指すはず: %q", f.Excerpt)
+			}
+		}
+		if n != 3 {
+			t.Errorf("style-mix の件数 = %d, want 3 (findings=%v)", n, findingIDs(got))
+		}
+	})
+
+	t.Run("ですます体の中のである文を拾う", func(t *testing.T) {
+		src := strings.Repeat("通信先を確認します｡\n", 10) +
+			"コマンドごとの通信先は docs/network.md にある｡\n" +
+			"不明な点は issue で質問してください｡\n"
+		got := Check(ParseDocument("t.md", src), rs)
+		n := 0
+		for _, f := range got {
+			if f.RuleID != "style-mix" {
+				continue
+			}
+			n++
+			if !strings.HasSuffix(f.Excerpt, "にある") {
+				t.Errorf("である体の文を指すはず: %q", f.Excerpt)
+			}
+		}
+		if n != 1 {
+			t.Errorf("style-mix の件数 = %d, want 1 (findings=%v)", n, findingIDs(got))
 		}
 	})
 
