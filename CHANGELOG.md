@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026.1210.0](https://github.com/usadamasa/japanese-writer/compare/2026.1208.0...2026.1210.0) - 2026-12-10
+
+### Features
+- レビューで付いた言い回しの指摘を writing-gate と prh-prose のルールにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/187
+- prh-prose に目的の「〜よう」へ目的語を欠いた否定を続ける文を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/189
+- proofreader が他人の発言の行を書き換える提案を出さないようにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/191
+- writing-gate の利用者上書き (--rules) を廃止する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/194
+- prh-prose に手間の比較・委譲・推量・「手で」・「効く」を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/197
+- prh-prose に権限の挙動を ask / allow / deny に「置いてある」と書く文を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/199
+- prh-prose に「を見込んで」と「ID の順に並べる」を検出するルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/200
+### Bug Fixes
+- writing-gate が無くても Stop hook で完了を止めない by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/192
+- style-mix で依頼文と引用を文体の判定から外す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/195
+
 ## [2026.1208.0](https://github.com/usadamasa/japanese-writer/compare/2026.1204.0...2026.1208.0) - 2026-12-08
 
 ### Features
