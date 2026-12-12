@@ -105,7 +105,7 @@ writing-gate の場合、`message` に何が問題かを、`guidance` にどう�
   "id": "vague-contrast",
   "severity": "warn",
   "message": "求められていない対比で書いている。",
-  "guidance": "対比が主張に効いていないなら、後ろ側だけを書く。",
+  "guidance": "対比を外しても主張が変わらないなら、後ろ側だけを書く。",
   "regexps": ["ではなく[^｡。\\n]{1,20}(である|する|だ)"]
 }
 ```
@@ -120,7 +120,7 @@ writing-gate の場合、`message` に何が問題かを、`guidance` にどう�
 
 同じ表現でも文書の種類によって是非が変わる。造語は技術文書では避けるが、創作では技法になる。推量表現は ADR では避けるが、Slack では書き手の指紋になる。
 
-- 文書の種類ごとに効かせ分けるなら、その文書の種類の `config_root` に別の `.textlintrc.json` を置く。
+- 文書の種類ごとに適用するルールを変えるなら、その文書の種類の `config_root` に別の `.textlintrc.json` を置く。
 - 個別の文書で外すなら、ファイル先頭に無効化コメントを置く。textlint は `textlint-disable`、writing-gate は `writing-gate-disable` に続けてルール ID を書く。
 
 ## 手順
@@ -139,7 +139,7 @@ writing-gate の場合、`message` に何が問題かを、`guidance` にどう�
 レビューの引用、計測したヒット数は書かない。ルールの是非はそれだけで判断でき、出所を書くと
 そのプロジェクトの情報がルールセットに残る。
 
-### Step 3: 効くことを確かめる
+### Step 3: 検出できることを確かめる
 
 追加したルールが、直したかった文を実際に拾うか見る。`textlint-run.sh` と config は
 [[textlint-check]] が同梱するものを絶対パスで指す。

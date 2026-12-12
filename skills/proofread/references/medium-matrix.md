@@ -7,7 +7,7 @@
 | `docs` | ✓ | ✓ | ✗ | ✓ |
 | `short-draft` | ✓ | ✗ <sup>2</sup> | ✗ | ✓ <sup>3</sup> |
 
-`style_check` 列は `proofread` の `style_check` 引数で文体 skill が差し込まれたときだけ効く。未指定なら
+`style_check` 列は `proofread` の `style_check` 引数で文体 skill が差し込まれたときだけ適用する。未指定なら
 全 medium で skip し、 `skipped` に記録する。
 
 <sup>1</sup> note では japanese-tech-writing の Tier 2 提案 (段落分割等の構造変更提案) を抑制し、 Tier 3 警告のみ出力。 「思考のスケッチ段階」 を尊重するため。
@@ -29,7 +29,7 @@ textlint-check を呼ぶのは親コンテキストで、proofreader subagent �
 親は `config_root` / `tmp_dir` をそのまま textlint-check へ渡し、返ってきた `lint_result_path` だけを
 subagent へ引き渡す。
 
-textlint-check は medium の語彙を持たず、どの `.textlintrc.json` を効かせるかは `config_root` だけで決まる。
+textlint-check は medium の語彙を持たず、どの `.textlintrc.json` を使うかは `config_root` だけで決まる。
 `config_root` 未指定のときは textlint-check 同梱の `configs/base.textlintrc.json` が使われる。
 
 上の表の textlint-check 列は、親が Step 0 で機械点検を実行するかどうかを示す。どの medium でも実行する。

@@ -170,5 +170,5 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 |----|----|
 | [[writing-feedback]] | 言い回しを 1 件ずつ機械のルールにする。構造・文脈の指摘は inbox へ置き、本スキルが拾う |
 | [[japanese-tech-writing]] | 規範の本体。本スキルはそこへ書き足す |
-| [[proofread]] | 文書 1 本の添削。proofreader は規範を読むので、規範へ入れた観点は次の添削から効く |
+| [[proofread]] | 文書 1 本の添削。proofreader は規範を読むので、規範へ入れた観点は次の添削から点検に使われる |
 | [[sanitize-artifacts]] | 漏出の型の正本 |
