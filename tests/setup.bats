@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # setup.sh のテスト
 #
-# 実リポジトリや本物の ~/.claude/plugins/data と ~/.crit を巻き込まないよう、plugin root と
+# 実リポジトリや本物の ~/.claude/plugins/data と ~/.config/crit を巻き込まないよう、plugin root と
 # data と HOME を隔離ツリーへ置く。go / npx / crit は PATH 上のモックで置き換え、
 # ビルドと検証は呼び出しの記録だけを見る。
 bats_require_minimum_version 1.5.0
@@ -11,7 +11,7 @@ load lib/plugin-tree-helpers
 setup() {
   setup_plugin_tree
   SCRIPT_PATH="$ROOT/scripts/setup.sh"
-  CRIT_DST="$HOME/.crit/prompts/on_finish_approved.md"
+  CRIT_DST="$HOME/.config/crit/prompts/on_finish_approved.md"
   mock_go
   mock_cmd npx
 }
@@ -31,7 +31,7 @@ link_crit_to_clone() {
   CLONE=$(mktemp -d "${TMPDIR:-/tmp}/clone-test.XXXXXX")
   CLONE=$(cd "$CLONE" && pwd)
   CLONE_PROMPT="$CLONE/crit/on_finish_approved.md"
-  mkdir -p "$HOME/.crit/prompts" "$CLONE/crit"
+  mkdir -p "$HOME/.config/crit/prompts" "$CLONE/crit"
   ln -s "$CLONE_PROMPT" "$CRIT_DST"
 }
 
@@ -115,7 +115,7 @@ link_crit_to_clone() {
 # crit の prompt リンク
 # =============================================================================
 
-@test "--crit で ~/.crit/prompts/on_finish_approved.md を data の複製へ張る" {
+@test "--crit で ~/.config/crit/prompts/on_finish_approved.md を data の複製へ張る" {
   run "$SCRIPT_PATH" --crit
   [ "$status" -eq 0 ]
   [ -L "$CRIT_DST" ]
@@ -123,8 +123,22 @@ link_crit_to_clone() {
   cmp -s "$CRIT_DST" "$ROOT/crit/on_finish_approved.md"
 }
 
+@test "--crit は絶対パスの XDG_CONFIG_HOME に従い、相対パスと空なら ~/.config を使う" {
+  XDG_CONFIG_HOME="$WORKDIR/xdg" run "$SCRIPT_PATH" --crit
+  [ "$status" -eq 0 ]
+  [ -L "$WORKDIR/xdg/crit/prompts/on_finish_approved.md" ]
+  [ ! -L "$CRIT_DST" ]
+
+  for value in "relative/xdg" ""; do
+    rm -f "$CRIT_DST"
+    XDG_CONFIG_HOME="$value" run "$SCRIPT_PATH" --crit
+    [ "$status" -eq 0 ]
+    [ -L "$CRIT_DST" ]
+  done
+}
+
 @test "--crit でも既存のリンクが別の場所を指していれば触らずに報告する" {
-  mkdir -p "$HOME/.crit/prompts" "$WORKDIR/elsewhere"
+  mkdir -p "$HOME/.config/crit/prompts" "$WORKDIR/elsewhere"
   printf 'x\n' >"$WORKDIR/elsewhere/on_finish_approved.md"
   ln -s "$WORKDIR/elsewhere/on_finish_approved.md" "$CRIT_DST"
 
@@ -135,7 +149,7 @@ link_crit_to_clone() {
 }
 
 @test "--crit で隣の版 (更新前の plugin の置き場) を指すリンクは data の複製へ張り替える" {
-  mkdir -p "$HOME/.crit/prompts" "$WORKDIR/0.0.9/crit"
+  mkdir -p "$HOME/.config/crit/prompts" "$WORKDIR/0.0.9/crit"
   printf 'old\n' >"$WORKDIR/0.0.9/crit/on_finish_approved.md"
   ln -s "$WORKDIR/0.0.9/crit/on_finish_approved.md" "$CRIT_DST"
 
@@ -146,7 +160,7 @@ link_crit_to_clone() {
 }
 
 @test "--crit で今の版の置き場を直接指すリンクも data の複製へ張り替える" {
-  mkdir -p "$HOME/.crit/prompts"
+  mkdir -p "$HOME/.config/crit/prompts"
   ln -s "$ROOT/crit/on_finish_approved.md" "$CRIT_DST"
 
   run "$SCRIPT_PATH" --crit
@@ -165,7 +179,7 @@ link_crit_to_clone() {
 }
 
 @test "--crit で指し先が消えたリンクは張り替える" {
-  mkdir -p "$HOME/.crit/prompts"
+  mkdir -p "$HOME/.config/crit/prompts"
   ln -s "$WORKDIR/gone/on_finish_approved.md" "$CRIT_DST"
 
   run "$SCRIPT_PATH" --crit
@@ -173,9 +187,9 @@ link_crit_to_clone() {
   [ "$(readlink "$CRIT_DST")" = "$DATA/crit/on_finish_approved.md" ]
 }
 
-@test "--crit で ~/.crit に書けなければ --crit 付きの ! 前置のコマンドを出して exit 1 する" {
-  mkdir -p "$HOME/.crit"
-  chmod a-w "$HOME/.crit"
+@test "--crit で crit の prompts の置き場に書けなければ --crit 付きの ! 前置のコマンドを出して exit 1 する" {
+  mkdir -p "$HOME/.config/crit"
+  chmod a-w "$HOME/.config/crit"
 
   run "$SCRIPT_PATH" --crit
   [ "$status" -eq 1 ]

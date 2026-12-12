@@ -14,7 +14,7 @@ PROMPT="$REPO_ROOT/crit/on_finish_approved.md"
 }
 
 @test "crit の conventional path に合う命名になっている (mode suffix は . 区切り)" {
-  # crit は ~/.crit/prompts/on_finish_approved[.mode].md しか自動検出しない｡
+  # crit は prompts の置き場の on_finish_approved[.mode].md しか自動検出しない｡
   # 名前が外れると hook が無言で無視される｡
   for file in "$REPO_ROOT/crit"/*; do
     [ -f "$file" ] || continue
