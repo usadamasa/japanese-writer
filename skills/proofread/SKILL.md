@@ -84,7 +84,7 @@ md ドラフトの総合添削スキル。 proofreader subagent で別コンテ�
 - 検出結果の Tier は `references/tier-classification.md` の「style_check 由来」の項に従う。
 
 未指定なら、文体チェックの step を skip し `skipped` に記録する。[[japanese-tech-writing]] の
-文書の種類別マトリクスにある「個人文体」列も無視され、fofr 強化規範だけが効く。
+文書の種類別マトリクスにある「個人文体」列も無視され、fofr 強化規範だけを適用する。
 
 ## 出力 (subagent からの return)
 

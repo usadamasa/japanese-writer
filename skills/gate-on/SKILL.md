@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ユーザーが writing-gate を戻した。次の Stop から、セッションを閉じるときの文章点検を再び行う。
 
-判定は writing-gate が transcript から行う。gate-off と gate-on のうち、後に入力した方が効く。
+判定は writing-gate が transcript から行う。gate-off と gate-on のうち、後に入力した方を採る。
 
 ## すること
 
