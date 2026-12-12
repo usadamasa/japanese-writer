@@ -54,7 +54,7 @@ inbox・持ち越しの候補・前回の実行時刻は、端末ローカルの
 crit のコメントは判断なしで取り出せるので、subagent を使わずにフィルタを当てる。
 フィルタ (`${CLAUDE_SKILL_DIR}/extract-crit-comments.jq`) は transcript の 1 行か `review.json` を受ける。
 出力はコメント 1 件 1 行の JSON で、本文・返信・指摘された文・ファイルパス・作成時刻を持つ。
-同じコメントは approve のたびに繰り返し埋め込まれるので、`id` で重複を除き、作成時刻の入ったものを残す。
+同じコメントは approve のたびに繰り返し埋め込まれるので、`id` で重複を除き、作成時刻の最も新しいものを残す。
 
 ```bash
 mkdir -p ./tmp/retrospective
@@ -157,7 +157,8 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 2. plugin の外へ渡す指摘 (Step 4) を報告に挙げてユーザーへ渡す。渡し方の決めごとがユーザーの指示にあれば、そちらに従う。
 3. Draft PR を作る。
 4. `<state>/state.json` の `last_run` を、Step 1 を始めた時刻で書き直す。時刻は UTC の `Z` 形式で書く。
-   Step 1 は transcript と crit の UTC の時刻と文字列で比べるので、時差の付いた形式ではその分の指摘を取りこぼす。
+   Step 1 は transcript と crit の UTC の時刻を `last_run` と文字列として比べる。そのため `+09:00` の形式で書くと、
+   棚卸しを始めた時刻から 9 時間のあいだに受けた指摘が、次の棚卸しで読まれない。
 
 ```json
 {"last_run": "2026-11-07T06:00:00Z"}
