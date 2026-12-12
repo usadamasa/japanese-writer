@@ -1,5 +1,14 @@
 # Changelog
 
+## [2026.1212.0](https://github.com/usadamasa/japanese-writer/compare/2026.1210.0...2026.1212.0) - 2026-12-12
+
+### Bug Fixes
+- crit の置き場を ~/.crit から XDG へ移す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/201
+- actions.lock の gh-manage を進めて Nix cache の失敗を直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/203
+- Go を 1.27.5 へ上げる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/204
+### Documentation
+- plugin 自身の md を、PR 197 で足した prh ルールに従わせる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/205
+
 ## [2026.1210.0](https://github.com/usadamasa/japanese-writer/compare/2026.1208.0...2026.1210.0) - 2026-12-10
 
 ### Features
