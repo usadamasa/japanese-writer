@@ -44,7 +44,7 @@ inbox・持ち越しの候補・前回の実行時刻は、端末ローカルの
 | 入力 | 場所 | 読み方 |
 |----|----|----|
 | inbox | `<state>/inbox/*.md` | writing-feedback が見送った構造・文脈の指摘。1 ファイル 1 レビュー分。形式は [[writing-feedback]] が決める |
-| crit のコメント | セッションログ (`~/.claude/projects/*/*.jsonl`) と crit の記録 (`~/.crit` 配下の `review.json`) | 同梱のフィルタで機械的に取り出す (Step 1)。crit の記録は approve 後に消えるものが多く、コメントの大半はセッションログに残った approve 後 prompt から取れる |
+| crit のコメント | セッションログ (`~/.claude/projects/*/*.jsonl`) と crit の記録 (`$XDG_STATE_HOME/crit` 配下の `review.json`) | 同梱のフィルタで機械的に取り出す (Step 1)。crit の記録は approve 後に消えるものが多く、コメントの大半はセッションログに残った approve 後 prompt から取れる |
 | 会話での訂正 | セッションログ | crit を通さずに文章を直させた発言。同梱のフィルタで文章を扱ったセッションの発言を取り出す (Step 1) |
 
 ## 手順
@@ -60,7 +60,7 @@ crit のコメントは判断なしで取り出せるので、subagent を使わ
 mkdir -p ./tmp/retrospective
 rg -l -0 --glob '*.jsonl' -F '"replies' ~/.claude/projects \
   | xargs -0 jq -c -f "${CLAUDE_SKILL_DIR}/extract-crit-comments.jq" > ./tmp/retrospective/crit-all.jsonl
-rg --files --hidden -0 -g 'review.json' ~/.crit \
+rg --files --hidden -0 -g 'review.json' "${XDG_STATE_HOME:-$HOME/.local/state}/crit" \
   | xargs -0 jq -c -f "${CLAUDE_SKILL_DIR}/extract-crit-comments.jq" >> ./tmp/retrospective/crit-all.jsonl
 jq -s -c --arg since "<last_run>" '
   group_by(.id) | map(last) | .[]
@@ -72,7 +72,7 @@ jq -s -c --arg since "<last_run>" '
   ./tmp/retrospective/crit-all.jsonl > ./tmp/retrospective/crit.jsonl
 ```
 
-`~/.crit` は `find` で辿らず `rg --files` で列挙する。書き手 (Claude) のコメントと、md 以外へのコメント
+crit の記録は `find` で辿らず `rg --files` で列挙する。書き手 (Claude) のコメントと、md 以外へのコメント
 (コードやその設計への意見が大半) は落とす。
 
 会話での訂正は、セッションログから利用者の発言を取り出して集める。

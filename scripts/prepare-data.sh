@@ -3,7 +3,7 @@ set -euo pipefail
 # prepare-data.sh
 # plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) に、hook と crit が使うものを用意する。
 #
-#   1. crit の approve 後 prompt を data の crit/ へ複製する (~/.crit のリンク先を版に依らず固定する)
+#   1. crit の approve 後 prompt を data の crit/ へ複製する (crit の prompt のリンク先を版に依らず固定する)
 #   2. textlint-run.sh を data の bin/ へ複製する
 #   3. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
 #

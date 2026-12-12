@@ -41,7 +41,7 @@ CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PLUGIN_ROOT}/scripts/setup.
 | 出力に含まれる文言 | 意味 | 利用者へ返すこと |
 | ---- | ---- | ---- |
 | `前提コマンドが不足しています` | go / npx / jq のどれかが PATH に無い | 足りないコマンド名と用途 (出力にある) をそのまま伝える。インストールは利用者の環境の話なので、代わりに入れない |
-| `へ書き込めません` | sandbox が data ディレクトリか `~/.crit` への書き込みを拒んだ | 出力にある `! CLAUDE_PLUGIN_DATA=… "…/scripts/setup.sh"` の行をそのまま示し、Claude Code のプロンプトに入力すると sandbox の外で実行できると伝える。`dangerouslyDisableSandbox` では回避しない。利用者が `!` で実行しても同じ文言なら、そのディレクトリの所有者と権限の問題として伝える |
+| `へ書き込めません` | sandbox が data ディレクトリか crit の prompts の置き場への書き込みを拒んだ | 出力にある `! CLAUDE_PLUGIN_DATA=… "…/scripts/setup.sh"` の行をそのまま示し、Claude Code のプロンプトに入力すると sandbox の外で実行できると伝える。`dangerouslyDisableSandbox` では回避しない。利用者が `!` で実行しても同じ文言なら、そのディレクトリの所有者と権限の問題として伝える |
 | `go build に失敗しました` | Go のビルドが落ちた | 直前に流れた go の出力を要約して伝える。toolchain を取れなかった (オフラインなど) なら、原因を取り除いてから出力にある `! CLAUDE_PLUGIN_DATA=… "…/scripts/setup.sh"` の行を実行するよう案内する |
 | `既知の process-leak パターンを拾いません` | 埋め込みルールの破損 | plugin の版を伝え、plugin の不具合として報告するよう案内する。前回のバイナリは残っている |
 
@@ -60,8 +60,8 @@ CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PLUGIN_ROOT}/scripts/setup.
 CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh" --crit
 ```
 
-`--crit` は `~/.crit` へ書き込むので、sandbox に拒まれることがある。`へ書き込めません` が出たら Step 2 の表のとおり
-`!` の行を示す。
+`--crit` は crit の prompts の置き場 (`$XDG_CONFIG_HOME/crit/prompts`、未設定なら `~/.config/crit/prompts`) へ
+書き込むので、sandbox に拒まれることがある。`へ書き込めません` が出たら Step 2 の表のとおり `!` の行を示す。
 
 出力に `crit: 見つかりました` が無ければ尋ねない。`crit: リンク済み` なら済んでいる。
 リンクの指し先が plugin の data の複製でなくても (plugin の clone など)、今の版と同じ内容なら `crit: リンク済み` になる。
@@ -81,5 +81,5 @@ CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PLUGIN_ROOT}/scripts/setup.
 ## やらないこと
 
 - 前提コマンドのインストール
-- `~/.crit/prompts/on_finish_approved.md` が別の場所を指しているときの張り替え
+- crit の prompts の置き場にある `on_finish_approved.md` が別の場所を指しているときの張り替え
 - textlint のパッケージ取得。初回の `proofread` で `npx` が取りに行く

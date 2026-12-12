@@ -30,6 +30,8 @@ setup_plugin_tree() {
   HOME="$WORKDIR/home"
   mkdir -p "$HOME"
   export HOME
+  # HOME を差し替えても、ホストの XDG_CONFIG_HOME が残っていると実端末の crit の置き場を読み書きする
+  unset XDG_CONFIG_HOME
 
   MOCK_PATH="$WORKDIR/mockbin"
   mkdir -p "$MOCK_PATH"

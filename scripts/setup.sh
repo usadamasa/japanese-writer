@@ -20,12 +20,19 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT_PROMPT_DST="$HOME/.crit/prompts/on_finish_approved.md"
+
+config_home="${XDG_CONFIG_HOME:-}"
+# crit は空と相対パスの XDG_CONFIG_HOME を無視する
+case "$config_home" in
+  /*) ;;
+  *) config_home="$HOME/.config" ;;
+esac
+CRIT_PROMPT_DST="$config_home/crit/prompts/on_finish_approved.md"
 
 usage() {
   printf 'usage: CLAUDE_PLUGIN_DATA=<data dir> setup.sh [--check] [--crit]\n' >&2
   printf '  --check  何も書かずに、準備が済んでいるかだけを点検する\n' >&2
-  printf '  --crit   crit の approve 後 prompt (~/.crit/prompts/on_finish_approved.md) を plugin の data の複製へリンクする\n' >&2
+  printf '  --crit   crit の approve 後 prompt (%s) を plugin の data の複製へリンクする\n' "$CRIT_PROMPT_DST" >&2
   printf '           --check と併せると、今の版と同じ内容のファイルへリンクが済んでいるかを点検する\n' >&2
 }
 
@@ -89,12 +96,12 @@ fi
 # ---------------------------------------------------------------------------
 # --check: 2 と 3 を書き込み無しの点検に置き換える
 # ---------------------------------------------------------------------------
-# crit_linked -> ~/.crit の prompt が data の複製を指していれば 0 を返す
+# crit_linked -> crit の prompt が data の複製を指していれば 0 を返す
 crit_linked() {
   [ -L "$CRIT_PROMPT_DST" ] && [ "$(readlink "$CRIT_PROMPT_DST")" = "$CRIT_PROMPT_SRC" ]
 }
 
-# crit_prompt_current -> ~/.crit の prompt が、指し先を問わず今の版と同じ内容のファイルへのリンクなら 0 を返す。
+# crit_prompt_current -> crit の prompt が、指し先を問わず今の版と同じ内容のファイルへのリンクなら 0 を返す。
 # 利用者が plugin の clone へ張ったリンクを、--crit で data の複製へ張り替えさせないための判定
 crit_prompt_current() {
   [ -L "$CRIT_PROMPT_DST" ] && cmp -s "$CRIT_PROMPT_DST" "$ROOT/crit/on_finish_approved.md"
