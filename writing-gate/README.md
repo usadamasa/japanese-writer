@@ -15,7 +15,7 @@ markdown の文章品質を機械点検する CLI。Stop hook から起動して
 ## なぜ要るか
 
 文章規範を書き手への指示だけで守らせると、長い会話のなかで薄まる。グローバル
-`CLAUDE.md` にも skill にも規範は書いてあるが、20 ターン先で効いている保証は無い。
+`CLAUDE.md` にも skill にも規範は書いてあるが、20 ターン先でも守られている保証は無い。
 モデルが変われば癖も変わる。
 
 そこで生成物そのものを見る層を執筆の後段に置く。指示を強めるのではなく、
@@ -103,16 +103,16 @@ block の reason の各指摘には ID (`(wg:3f2a9c1e)` の形) を付ける。I
 ### セッションの間だけ止める
 
 ユーザーが `/japanese-writer:gate-off` を入力すると、そのセッションの `gate` は点検せずに通す。
-`/japanese-writer:gate-on` で戻る。後に入力した方が効く。
+`/japanese-writer:gate-on` で戻る。後に入力した方を採る。
 
-状態はファイルにも設定にも持たず、その Stop が渡してきた transcript だけから読む。だから効くのは
+状態はファイルにも設定にも持たず、その Stop が渡してきた transcript だけから読む。だから止まるのは
 同じセッション (同じ transcript) の間だけで、セッションが変われば初期状態 (点検する) に戻る。
 
-無効化コメントと `exclude_extra` はファイル単位で恒久的に効くので、他人のファイルや共有のルールファイル
-には入れにくい。gate-off はファイルにも設定にも触れない。
+無効化コメントと `exclude_extra` はファイル単位で、取り除くまで適用され続けるので、
+他人のファイルや共有のルールファイルには入れにくい。gate-off はファイルにも設定にも触れない。
 
 ユーザーが入力した slash command は transcript の user エントリに `<command-name>` として残り、`gate` は
-それだけを読む。Claude が Skill ツールで同じ skill を呼んでも `tool_use` にしか残らないので効かない。
+それだけを読む。Claude が Skill ツールで同じ skill を呼んでも `tool_use` にしか残らないので、点検は止まらない。
 止める判断をユーザーだけが持つようにするため。skill 側も `disable-model-invocation: true` で
 Claude からは呼べなくしてある。
 
@@ -176,8 +176,8 @@ md の先頭に HTML コメントを置く。`writing-gate-disable` に続けて
 規範そのものを説明する md は違反例を本文に持つため、この無効化が要る。
 `japanese-tech-writing` が textlint に対して同じことをしている。
 
-コメントの検索はコードブロックの中も含めて行う。書式を例示するだけで無効化が
-効いてしまうので、説明用の md はその前提で書く。
+コメントの検索はコードブロックの中も含めて行う。書式を例示するだけで
+そのファイルに無効化が適用されるので、説明用の md はその前提で書く。
 
 ### パス単位の除外
 
@@ -216,7 +216,7 @@ Stop hook (hooks/stop-writing-gate.sh)
   └─ ${CLAUDE_PLUGIN_DATA}/bin/writing-gate gate --transcript <path>
        ├─ transcript から Write/Edit/MultiEdit/NotebookEdit の .md、前回の block の指摘 ID、
        │  ユーザーが入力した gate-off / gate-on を拾う
-       ├─ gate-off が効いていれば点検せずに通す
+       ├─ gate-off で止められていれば点検せずに通す
        ├─ 除外と上限 (既定 20 件) を当てる
        ├─ 点検して、書いた行にかかる指摘だけを残し、前回に載せた指摘を外す
        └─ error があれば {"decision":"block","reason":...} を出す

@@ -28,7 +28,7 @@ markdown を textlint で機械点検し、表記ゆれだけ autofix を適用�
 | `config_root` | 任意 | `.textlintrc.json` を置いてあるディレクトリ。未指定なら同梱の `configs/base.textlintrc.json` |
 | `tmp_dir` | 任意 | 結果 JSON と一時ファイルの置き場。未指定なら `${config_root:-.}/tmp` |
 
-文書の種類ごとにルールを切り替えたい場合、どの `.textlintrc.json` を効かせるかは呼び出し元が
+文書の種類ごとにルールを切り替えたい場合、どの `.textlintrc.json` を使うかは呼び出し元が
 `config_root` で指定する。本スキルは文書の種類 (medium) の語彙を持たない。
 
 ## 出力

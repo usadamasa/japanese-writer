@@ -27,7 +27,7 @@ description: >-
 
 | 取り込んだ先 | `## 出典` 節を書く場所 |
 | ---- | ---- |
-| skill | `skills/<name>/SKILL.md` の末尾。`references/` の 1 ファイルだけに効くなら、そのファイルの末尾 |
+| skill | `skills/<name>/SKILL.md` の末尾。取り込んだ内容が `references/` の 1 ファイルだけに入るなら、そのファイルの末尾 |
 | writing-gate のルール・hook | `writing-gate/README.md` の末尾 |
 | prh のルール | 呼び出し元の skill (`skills/textlint-check/SKILL.md`) の末尾 |
 
