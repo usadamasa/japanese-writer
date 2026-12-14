@@ -2,8 +2,7 @@
 name: proofread
 description: >-
   md ドラフト (wiki 草稿、 ADR/Design Doc、 探索ノート、 タスク本文の下書き) の総合添削。
-  機械点検・文章規範・制作過程の漏出のチェックを proofreader subagent に集約して
-  別コンテキストで実行し、確度別に分類した修正を適用して報告する。
+  機械点検・文章規範・制作過程の漏出をチェックし、確度別に分類した修正を適用して報告する。
   修正案が一意なものは問い合わせずに反映し、論証や事実確認が要るものだけ警告に留める。
   ドメイン固有の用語・事実チェックは domain_check 引数で、書き手の文体は style_check 引数で差し込む。
   文面を外部へ出力する直前、 .md を書き上げた直後に使う。
@@ -12,7 +11,7 @@ description: >-
 
 # proofread
 
-md ドラフトの総合添削スキル。 proofreader subagent で別コンテキスト実行する。
+md ドラフトの総合添削スキル。 textlint の機械点検を親で行い、文章規範の点検は proofreader subagent で別コンテキスト実行する。
 
 [[japanese-tech-writing]] の Phase 3 self-check の subagent 側 (網羅視点) に対応する。
 書き手の self-check との役割分担は [[japanese-tech-writing]] の Phase 3.2 にある。
@@ -21,7 +20,7 @@ md ドラフトの総合添削スキル。 proofreader subagent で別コンテ�
 
 1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 7 以外を頭で点検する
 2. 済んだら、 self-check 項目 7 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
-3. 本スキルは proofreader subagent を dispatch し、 Tier 1/2/3 で分類された結果を return する
+3. 本スキルは textlint を実行し、文書に応じて proofreader subagent を dispatch して、 Tier 1/2/3 で分類された結果を return する
 4. 親 (呼び出し元) が Tier 2 を適用して報告する → ユーザーが必要なら Tier 3 を deep-dive
 
 呼び出し元は、文書を生成・投稿するスキル (wiki ページ作成、タスク起票など) と
@@ -108,7 +107,12 @@ Step 0 は毎回実行する。
 
 ### Step 1: proofreader subagent dispatch (mode="scan")
 
-Agent ツールで `proofreader` subagent を `subagent_type: japanese-writer:proofreader` として 1 回 dispatch する。 引数: 上記 「入力」 セクションのうち
+dispatch が割に合うのは、長い文書、外部へ公開する前の文書、対話を重ねて書いた文書になる。
+文章規範と制作過程の漏出を、書いた経緯を知らない別コンテキストで網羅的に読み直せる。
+短い文書で textlint の指摘を見れば足りるときは dispatch しない。そのときは親が `lint_result_path` の
+`remaining_issues` を読み、修正案が一意なものは直し、構造的で直し方が複数あるものは警告として、Step 2 と同じ形で報告する。
+
+dispatch するときは、Agent ツールで `proofreader` subagent を `subagent_type: japanese-writer:proofreader` として 1 回 dispatch する。 引数: 上記 「入力」 セクションのうち
 `file_path` / `medium` / `domain_check` / `style_check` と、Step 0 で得た `lint_result_path` を渡す。
 `config_root` と `tmp_dir` は親が textlint 実行に使うもので、subagent へは渡さない。
 
