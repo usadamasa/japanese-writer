@@ -247,7 +247,6 @@ category から対応する skill を `Skill` で読み込み:
 - `lint_result_path` が読めない → `failures` に記録して続行 (F1)
 - Skill 読み込み失敗 → 該当 step を skip し `failures` に記録 (F2)
 - Edit 失敗 (Step 6) → 失敗位置以降の Tier 1 を停止し `tier1_pending` で残りを return (F4)
-- 大量変更検出 → subagent では revert せず、 親に `tier1_change_ratio: X%` を return して親側で判断 (F5)
 
 ## 出典
 
