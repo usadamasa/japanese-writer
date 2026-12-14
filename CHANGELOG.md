@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.1214.1](https://github.com/usadamasa/japanese-writer/compare/2026.1214.0...2026.1214.1) - 2026-12-14
+
+### Features
+- 名詞の「確かめ」を検出する prh ルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/207
+- 読み書きを分けない「テーブルを使う」と「共用」を検出する prh ルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/209
+- 件数を述語で書く文と「次の N 経路」を検出する prh ルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/210
+- 「〜に照らす」と規定が「名前を付けている」文を検出する prh ルールを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/212
+### Documentation
+- 本文に残る件数の先出しを一覧へ任せる形に直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/211
+
 ## [2026.1214.0](https://github.com/usadamasa/japanese-writer/compare/2026.1210.0...2026.1214.0) - 2026-12-14
 
 ### Bug Fixes
