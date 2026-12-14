@@ -14,14 +14,13 @@ description: >-
 
 md ドラフトの総合添削スキル。 proofreader subagent で別コンテキスト実行する。
 
-[[japanese-tech-writing]] の **Phase 3 self-check の subagent 側 (網羅視点)** に対応する。
-書き手の self-check (主観・気付き、 主コンテキストで実行) と本スキル (網羅・客観、 subagent 別コンテキスト) は重複が健全。
-書き手の主観が見落としたものを subagent が網羅的にスキャンして拾う。
+[[japanese-tech-writing]] の Phase 3 self-check の subagent 側 (網羅視点) に対応する。
+書き手の self-check との役割分担は [[japanese-tech-writing]] の Phase 3.2 にある。
 
 呼び出しタイミング:
 
-1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 1〜6 を頭で点検する
-2. 通過したら、 self-check 項目 7 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
+1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 7 以外を頭で点検する
+2. 済んだら、 self-check 項目 7 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
 3. 本スキルは proofreader subagent を dispatch し、 Tier 1/2/3 で分類された結果を return する
 4. 親 (呼び出し元) が Tier 2 を適用して報告する → ユーザーが必要なら Tier 3 を deep-dive
 
@@ -105,7 +104,7 @@ Step 0 は毎回実行する。
 この時点で textlint の autofix は `file_path` へ適用済みになる。以降 subagent が読むのは修正後のファイルで、
 `remaining_issues` の行番号もそれに揃っている。
 
-`textlint-check` が失敗したら、そこで **error 返却して終了する** (F1)。 md ファイルは無変更のまま残る。
+`textlint-check` が失敗したら、そこで error を返して終了する (F1)。 md ファイルは無変更のまま残る。
 
 ### Step 1: proofreader subagent dispatch (mode="scan")
 
