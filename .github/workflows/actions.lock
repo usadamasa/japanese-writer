@@ -7,6 +7,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'usadamasa/gh-manage@main'
+    '.github/workflows/claude-review.yaml':
+        - 'actions/checkout@v7.0.1'
+        - 'usadamasa/gh-manage@main'
     '.github/workflows/nix-cache.yaml':
         - 'actions/checkout@v7.0.1'
         - 'usadamasa/gh-manage@main'
@@ -31,6 +34,13 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
+    'anthropics/claude-code-action@v1.0.296':
+        ref: 'v1.0.296'
+        commit: 'sha1-d305b0f28abc435c6c13fb5a49abec683fbfc74f'
+        owner_id: 76263028
+        repo_id: 986421638
+        uses:
+            - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
     'determinatesystems/nix-installer-action@v23':
         ref: 'v23'
         commit: 'sha1-3138316df39ed29be04236d7ffc686fa525866aa'
@@ -46,6 +56,11 @@ dependencies:
         commit: 'sha1-7df957e333c1e5da7721f60227dbba6d06080569'
         owner_id: 33221035
         repo_id: 660071037
+    'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6':
+        ref: 'v2.2.0'
+        commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
+        owner_id: 108928776
+        repo_id: 512644635
     'songmu/tagpr@v1.22.0':
         ref: 'v1.22.0'
         commit: 'sha1-047aec4b6c0ce166f52958b5a97f5a3d927fd65b'
@@ -53,10 +68,11 @@ dependencies:
         repo_id: 524603982
     'usadamasa/gh-manage@main':
         ref: 'main'
-        commit: 'sha1-6f9399beffb123ee001da65b47338f3eb670e322'
+        commit: 'sha1-e738ea20c186e12dde33cd9ec99eb3bda0c41c1b'
         owner_id: 513226
         repo_id: 1390013800
         uses:
+            - 'anthropics/claude-code-action@v1.0.296'
             - 'determinatesystems/nix-installer-action@v23'
             - 'nicknovitski/nix-develop@v1.2.1'
             - 'nix-community/cache-nix-action@v7.0.2'
