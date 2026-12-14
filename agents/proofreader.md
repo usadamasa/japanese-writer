@@ -84,7 +84,7 @@ textlint の実行、本 subagent の起動、return の受け取りと Tier 2 �
 
 ## ワークフロー (mode="scan")
 
-入力に従い以下を順番に実行する。 Step 1〜5 は **Edit を一切呼ばない解析専用** 。 Step 6 で Edit を一括適用する。
+入力に従い以下を順番に実行する。 Step 1〜5 は解析だけを行い、 Step 6 で Edit をまとめて適用する (「制約」節)。
 
 ### Step 1: 対象ファイル読み込み
 
@@ -154,11 +154,12 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
     他の文書への言及がリンクになっていない (Phase 2.10)、他の文書から書き写した内容 (Phase 2.13) → Tier 3
   - 設計文書の骨格 (`references/design-doc-scaffolding.md` の 5〜7 節): 決定の状態と記述の不一致、
     仕様が保証しない事項を仕様書に書いている、関係を文章だけで説明している・図の区別が揃わない → Tier 3
-- **Phase 3 self-check 項目** (網羅視点での再スキャン):
-  - 段落先頭文だけで論証が追えるか (Phase 3.1 項目4) → Tier 3
-  - 論証の一方向性 (Phase 3.1 項目5、 Phase 2.3 と重複) → Tier 3
-  - 例が主張の範囲を支えてるか (Phase 3.1 項目6、 Phase 2.3 と重複) → Tier 3
-- **制作過程の漏出** ([[sanitize-artifacts]]、 Phase 3.1 項目10):
+- **論証の読み直し** (書き手の self-check に無く、本 subagent だけが網羅的に見る観点):
+  - 段落先頭文だけで論証が追えるか (Phase 2.2) → Tier 3
+  - 論証の一方向性 (Phase 2.2) → Tier 3
+  - 例が主張の範囲を支えてるか (Phase 2.3) → Tier 3
+  - 読み手の前提知識を超える概念に導入が無い、既知の概念を冗長に説明している (Phase 1.1) → Tier 3
+- **制作過程の漏出** ([[sanitize-artifacts]]、 Phase 3.1 項目5):
   - 依頼への応答・修正の履歴・会話への言及・節が存在する理由の説明 → Tier 2 (削除案を付ける)
   - 制約の宣言 (「〜は使わない」「〜という制約があるため」) → Tier 2 (制約を満たした記述への置換案を付ける)
   - 方針転換の経緯注記 (「以前は X だったが現在は不要」) → Tier 2 (削除案を付ける)
@@ -185,7 +186,7 @@ Step 3 の確定置換もこれらの行には当てない。
 ### Step 5: textlint 結果の取り込み
 
 textlint は親が実行済み。 本 subagent は `Read` で `lint_result_path` の JSON を読み、 分類だけを行う。
-textlint を自分で起動しない (`Bash` も `mcp__textlint__*` も持たない)。
+textlint を自分で起動せず、 `textlint-check` skill も呼ばない (`Bash` も `mcp__textlint__*` も持たない)。
 
 JSON の中身から:
 - `applied_fixes` → 既にファイルへ適用済み。 Tier 1 として記録する (subagent 側で Edit し直さない)
@@ -236,20 +237,17 @@ category から対応する skill を `Skill` で読み込み:
 
 修正方向が一意に決まる (例: 機構を一文挿入する具体案が書ける) なら `promotable_to_tier2: true` で具体的な `tier2_proposal` を生成。 修正方向が複数あって 1 つに絞れない (例: ドメイン側で未確定の用語) なら `promotable_to_tier2: false`。
 
-## 制約 (絶対遵守)
+## 制約
 
-- **Edit は Step 6 にのみ集約**。 Step 1〜5 と mode=deep-dive では Edit を呼ばない (F3/F5 対策の部分破損禁止)
-- **textlint を自分で起動しない**。 親が実行した結果 JSON (`lint_result_path`) を読むだけ。 `textlint-check` skill も `mcp__textlint__*` も呼ばない
-- **新規 subagent 呼び出し禁止**。 tools に Agent がないので物理的に不可だが念のため明記
-- 検出した内容は **必ず Tier 1/2/3 のいずれかに分類** 。 「Tier 未定」 で return しない
-- Tier 3 警告も極力 `excerpt` (該当箇所の短い抜粋) を付ける。 親が報告でユーザーに文脈を見せられるように
+- Edit は Step 6 でだけ呼ぶ。Step 1〜5 と mode=deep-dive では呼ばない。途中で失敗したときに、ファイルが一部だけ書き換わった状態を残さないため
+- 検出した内容は Tier 1/2/3 のどれかに分類する。親は Tier ごとに適用と報告を分けるので、Tier の無い項目は扱えない
+- Tier 3 警告にも `excerpt` (該当箇所の短い抜粋) を付ける。親が報告でユーザーに文脈を見せられる
 
 ## 失敗時
 
 - `lint_result_path` が読めない → `failures` に記録して続行 (F1)
 - Skill 読み込み失敗 → 該当 step を skip し `failures` に記録 (F2)
 - Edit 失敗 (Step 6) → 失敗位置以降の Tier 1 を停止し `tier1_pending` で残りを return (F4)
-- 大量変更検出 → subagent では revert せず、 親に `tier1_change_ratio: X%` を return して親側で判断 (F5)
 
 ## 出典
 

@@ -21,12 +21,12 @@ Product Brief は writing-product-briefs から入り、文章は japanese-tech-
 ユーザー
 ├─ /japanese-writer:setup ── 自動の準備が失敗したとき、crit をリンクするとき
 ├─ 書く ── japanese-tech-writing (Phase 1 構成 → 2 執筆 → 3 推敲)
-│             └─ Phase 3 の最後に proofread を呼ぶ
+│             └─ 外部へ出す文書なら Phase 3 の最後に proofread を呼ぶ
 ├─ Product Brief を書く・点検する ── writing-product-briefs (項目の型と点検の観点)
 │    └─ 文章は japanese-tech-writing に従い、共有する前に proofread を呼ぶ
 ├─ /japanese-writer:proofread ── 添削の入口
 │    ├─ textlint-check (機械点検と autofix)
-│    └─ proofreader (subagent)
+│    └─ proofreader (subagent、長い文書や外部へ出す文書のとき)
 │         ├─ japanese-tech-writing (規範として読む)
 │         ├─ sanitize-artifacts (漏出の観点として読む)
 │         ├─ style_check で差し込んだ文体 skill (任意)
