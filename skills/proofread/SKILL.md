@@ -18,13 +18,13 @@ md ドラフトの総合添削スキル。 textlint の機械点検を親で行�
 
 呼び出しタイミング:
 
-1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 7 以外を頭で点検する
-2. 済んだら、 self-check 項目 7 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
+1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 1〜5 を頭で点検する
+2. 外部へ出す文書なら、 self-check 項目 6 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
 3. 本スキルは textlint を実行し、文書に応じて proofreader subagent を dispatch して、 Tier 1/2/3 で分類された結果を return する
 4. 親 (呼び出し元) が Tier 2 を適用して報告する → ユーザーが必要なら Tier 3 を deep-dive
 
 呼び出し元は、文書を生成・投稿するスキル (wiki ページ作成、タスク起票など) と
-[[japanese-tech-writing]] の Phase 3.1 項目 7 である。
+[[japanese-tech-writing]] の Phase 3.1 項目 6 である。
 
 ## 入力
 
