@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: claude-review
+
+# PR に claude-review ラベルを付けると、gh-manage の actions/claude-review で差分をレビューし、結果を PR に書く。
+# 仕組みと使い方は usadamasa/gh-manage の actions/claude-review/README.md。
+# pull_request_target なので workflow は base の commit から読む。PR の head は checkout しない
+on:
+  pull_request_target:
+    types:
+      - labeled
+
+# claude-review ラベルの run だけを PR ごとの group にまとめ、前の run を取り消す
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.label.name == 'claude-review' && 'review' || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  judge:
+    if: github.event.label.name == 'claude-review'
+    runs-on: ubuntu-latest
+    # Claude の step はこの timeout で切る (composite の step は timeout-minutes を持てない)
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    # action が出力を返さずに落ちたときも high の error として後段へ渡す
+    outputs:
+      verdict: ${{ steps.review.outputs.verdict }}
+      risk: ${{ steps.review.outputs.risk || 'high' }}
+      source: ${{ steps.review.outputs.source || 'error' }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # ref を指定しない checkout は base を取る。claude-code-action は workspace に git の repository を要する
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: review
+        uses: usadamasa/gh-manage/actions/claude-review@main
+        with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # 利用者の手元で動くもの: plugin の宣言、hook、script、writing-gate の Go、textlint の設定、jq
+          # prh と writing-gate の rules.json は writing-feedback が日常的に足すので固定せず、review-instructions で判定させる
+          high-risk-paths: |
+            ^\.claude-plugin/
+            ^hooks/
+            ^scripts/
+            ^internal/
+            ^writing-gate/.*\.go$
+            ^skills/[^/]+/.*\.(jq|json)$
+            ^\.tagpr$
+          review-instructions: |
+            このリポジトリは japanese-writer。日本語の技術文書を書く・校正する Claude Code の plugin で、
+            skill・subagent・hook と、Stop hook で動く Go の CLI (writing-gate)、textlint の prh のルールを配る。
+            prh や writing-gate の rules.json で autofix が書き換える・gate が止める範囲が広がる変更と、
+            subagent や skill の frontmatter で使えるツールを広げる変更は high にする。
+
+  post:
+    needs:
+      - judge
+    # judge が失敗しても error の high を書く。ラベルの付け直しで取り消された run は書かない
+    if: ${{ !cancelled() && github.event.label.name == 'claude-review' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # issues: write はラベルを付け外しする issues API のため
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: usadamasa/gh-manage/actions/claude-review-post@main
+        with:
+          verdict: ${{ needs.judge.outputs.verdict }}
