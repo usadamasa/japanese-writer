@@ -34,6 +34,9 @@
 
 Draft 解除とマージはここでは行わない。ユーザーの明示的な指示があるときだけ実行する。
 
+ブランチ名・commit メッセージ・PR のタイトルと本文の書式は、そのリポジトリとユーザーの指示ファイル
+(CLAUDE.md、AGENTS.md など) に決まりがあればそれに従う。以下の書式は、決まりが無いときの既定になる。
+
 ### 1. 作業ブランチの用意
 
 ```bash
@@ -57,7 +60,7 @@ git commit -m '<type>(<scope>): <summary>'
 ```
 
 - ブランチ名と commit メッセージは diff から生成する。ユーザーに確認しない
-- ブランチ名は `<type>/<kebab-case-summary>`、commit メッセージは Conventional Commits 形式で、どちらも type を揃える
+- 既定のブランチ名は `<type>/<kebab-case-summary>`、commit メッセージは Conventional Commits 形式で、どちらも type を揃える
 - `git add -A` はレビュー対象外の変更まで拾う。`git status --short` の内容が意図した差分だけか確認してから実行する
 
 ### 2. PR の有無を確認
@@ -75,7 +78,7 @@ git push -u origin HEAD
 gh pr create --draft --assignee @me --title '<title>' --body '<body>'
 ```
 
-title は 70 文字未満、body は Summary と Test plan の 2 節。
+既定の title は 70 文字未満、body は Summary と Test plan の 2 節。
 作成した URL を報告して終了する。
 
 ### 4. PR がある場合: push して状態を報告する
