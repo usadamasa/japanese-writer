@@ -104,29 +104,18 @@ assert_setup_notice_without_block() {
   [ -z "$output" ]
 }
 
-@test "writing-gate が未ビルドで md を Write したら止めずに setup を案内する" {
-  append_tool_use Write "$TEST_TMPDIR/doc.md"
+@test "writing-gate が未ビルドで md を Write / Edit したら止めずに setup を案内する" {
+  for tool in Write Edit; do
+    printf '{}\n' > "$TRANSCRIPT"
+    append_tool_use "$tool" "$TEST_TMPDIR/doc.md"
 
-  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
-  assert_setup_notice_without_block "$status" "$output"
+    run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
+    assert_setup_notice_without_block "$status" "$output"
+  done
 }
 
-@test "writing-gate が未ビルドで md を Edit したら止めずに setup を案内する" {
-  append_tool_use Edit "$TEST_TMPDIR/doc.md"
-
-  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
-  assert_setup_notice_without_block "$status" "$output"
-}
-
-@test "writing-gate が未ビルドでも md 以外だけを書いたなら何も出さない" {
+@test "writing-gate が未ビルドでも md 以外を書いた・md を読んだだけなら何も出さない" {
   append_tool_use Write "$TEST_TMPDIR/main.go"
-
-  run_hook "$SCRIPT_PATH" <<< "$(make_stop_input "$TRANSCRIPT")"
-  [ "$status" -eq 0 ]
-  [ -z "$output" ]
-}
-
-@test "writing-gate が未ビルドでも md を読んだだけなら何も出さない" {
   append_tool_use Read "$TEST_TMPDIR/doc.md"
   jq -cn --arg p "$TEST_TMPDIR/doc.md" '{type:"user",message:{role:"user",content:("\($p) を直して")}}' >> "$TRANSCRIPT"
 

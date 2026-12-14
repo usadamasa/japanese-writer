@@ -7,6 +7,10 @@ bats_require_minimum_version 1.5.0
 
 load lib/plugin-tree-helpers
 
+setup_file() {
+  setup_plugin_shared
+}
+
 setup() {
   setup_plugin_tree
   SCRIPT_PATH="$ROOT/scripts/prepare-data.sh"
@@ -71,15 +75,6 @@ teardown() {
   [ -z "$output" ]
 }
 
-@test "go build が失敗したら stderr をそのまま流して exit 1 する" {
-  printf '#!/bin/bash\nprintf "boom: go.mod requires go >= 9.9\\n" >&2\nexit 1\n' >"$MOCK_PATH/go"
-  chmod +x "$MOCK_PATH/go"
-
-  run "$SCRIPT_PATH"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"go.mod requires go >= 9.9"* ]]
-}
-
 # 起動したリポジトリの devShell が付けた GOTOOLCHAIN=local を go build に持ち込まない。
 # PATH の go が go.mod より古ければ、go が要るバージョンの toolchain を取りに行けるようにする
 @test "呼び出し元が GOTOOLCHAIN=local でも go build には GOTOOLCHAIN=auto を渡す" {
@@ -88,9 +83,8 @@ teardown() {
   [ "$(cat "$WORKDIR/go-env.log")" = "auto" ]
 }
 
-@test "go build が失敗したら go の原因の行と、data を渡す ! 前置の建て直すコマンドを出す" {
-  printf '#!/bin/bash\nprintf "go: download go1.99.0 for darwin/arm64: toolchain not available\\n" >&2\nexit 1\n' >"$MOCK_PATH/go"
-  chmod +x "$MOCK_PATH/go"
+@test "go build が失敗したら go の原因の行と、data を渡す ! 前置の建て直すコマンドを出して exit 1 する" {
+  mock_go_fail "go: download go1.99.0 for darwin/arm64: toolchain not available"
 
   run "$SCRIPT_PATH" --if-stale
   [ "$status" -eq 1 ]
@@ -229,7 +223,7 @@ freeze_writes() {
 @test "--check は置かれたバイナリが既知の漏出パターンを拾えなければ exit 1 する" {
   run "$SCRIPT_PATH"
   [ "$status" -eq 0 ]
-  printf '#!/bin/bash\nprintf "%%s\\n" "{\\"errors\\":0}"\n' >"$DATA/bin/writing-gate"
+  ln -f "$SHARED_TMPL/fake-gate-0" "$DATA/bin/writing-gate"
   freeze_writes
 
   run "$SCRIPT_PATH" --check

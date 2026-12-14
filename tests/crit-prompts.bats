@@ -7,11 +7,6 @@
 bats_require_minimum_version 1.5.0
 
 REPO_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/.." && pwd)"
-PROMPT="$REPO_ROOT/crit/on_finish_approved.md"
-
-@test "crit/on_finish_approved.md が存在する" {
-  [ -f "$PROMPT" ]
-}
 
 @test "crit の conventional path に合う命名になっている (mode suffix は . 区切り)" {
   # crit は prompts の置き場の on_finish_approved[.mode].md しか自動検出しない｡

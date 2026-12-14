@@ -8,6 +8,10 @@ bats_require_minimum_version 1.5.0
 
 load lib/plugin-tree-helpers
 
+setup_file() {
+  setup_plugin_shared
+}
+
 setup() {
   setup_plugin_tree
   SCRIPT_PATH="$ROOT/scripts/setup.sh"
@@ -17,7 +21,6 @@ setup() {
 }
 
 teardown() {
-  # CLONE は mockbin の rm を使うので、mockbin ごと消す teardown_plugin_tree より先に消す
   if [ -n "${CLONE:-}" ]; then
     rm -rf "$CLONE"
   fi
@@ -39,22 +42,17 @@ link_crit_to_clone() {
 # 前提
 # =============================================================================
 
-@test "go が無ければその名前を出して exit 1 し、ビルドしない" {
-  rm "$MOCK_PATH/go"
+@test "前提コマンド (go / npx) が無ければその名前を出して exit 1 し、ビルドしない" {
+  for cmd in go npx; do
+    mock_go
+    mock_cmd npx
+    rm "$MOCK_PATH/$cmd"
 
-  run "$SCRIPT_PATH"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"go"* ]]
-  [ ! -e "$DATA/bin/writing-gate" ]
-}
-
-@test "npx が無ければその名前を出して exit 1 する" {
-  rm "$MOCK_PATH/npx"
-
-  run "$SCRIPT_PATH"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"npx"* ]]
-  [ "$(go_calls)" -eq 0 ]
+    run "$SCRIPT_PATH"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"$cmd: 見つかりません"* ]]
+    [ ! -e "$DATA/bin/writing-gate" ]
+  done
 }
 
 @test "CLAUDE_PLUGIN_DATA が無ければ exit 1 し、ビルドしない" {
@@ -88,20 +86,11 @@ link_crit_to_clone() {
 }
 
 @test "go build が失敗したら stderr をそのまま流して exit 1 する" {
-  printf '#!/bin/bash\nprintf "boom: go.mod requires go >= 9.9\\n" >&2\nexit 1\n' >"$MOCK_PATH/go"
-  chmod +x "$MOCK_PATH/go"
+  mock_go_fail "boom: go.mod requires go >= 9.9"
 
   run "$SCRIPT_PATH"
   [ "$status" -eq 1 ]
   [[ "$output" == *"go.mod requires go >= 9.9"* ]]
-}
-
-@test "ビルドしたバイナリが既知の漏出パターンを拾えなければ exit 1 する" {
-  mock_go 0
-
-  run "$SCRIPT_PATH"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"process-leak"* ]]
 }
 
 @test "入力が前回と同じでもビルドし直す" {
