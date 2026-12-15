@@ -76,13 +76,16 @@ crit の記録は `find` で辿らず `rg --files` で列挙する。書き手 (
 (コードやその設計への意見が大半) は落とす。
 
 会話での訂正は、セッションログから利用者の発言を取り出して集める。
-フィルタ (`${CLAUDE_SKILL_DIR}/extract-user-utterances.jq`) は transcript 1 本を `-s` で受け、
+フィルタ (`${CLAUDE_SKILL_DIR}/extract-user-utterances.jq`) は transcript 1 本を `-n -R` の生の行で受け、
 .md を編集したか japanese-writer の skill を呼んだセッションに絞って、発言 1 件 1 行の JSON
-(`session_id`、`timestamp`、`text`) を出す。訂正かどうかはここでは決めず、Step 2 の subagent が判定する。
+(`session_id`、`timestamp`、`text`) を出す。読めない行は飛ばす。
+task-notification、`/loop` が起こした発言、別のセッションからの伝言や依頼文、harness の定型文は落とし、
+slash command は名前と引数だけを残す。
+訂正かどうかはここでは決めず、Step 2 の subagent が判定する。
 
 ```bash
 rg --files -0 --glob '*.jsonl' --max-depth 2 ~/.claude/projects \
-  | xargs -0 -n 1 jq -s -c -f "${CLAUDE_SKILL_DIR}/extract-user-utterances.jq" > ./tmp/retrospective/utterances-all.jsonl
+  | xargs -0 -n 1 jq -n -R -c -f "${CLAUDE_SKILL_DIR}/extract-user-utterances.jq" > ./tmp/retrospective/utterances-all.jsonl
 jq -c --arg since "<last_run>" 'select($since == "" or (.timestamp // "") > $since)' \
   ./tmp/retrospective/utterances-all.jsonl > ./tmp/retrospective/conversation.jsonl
 ```
