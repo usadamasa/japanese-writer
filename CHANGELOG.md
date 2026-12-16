@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026.1215.0](https://github.com/usadamasa/japanese-writer/compare/2026.1214.1...2026.1215.0) - 2026-12-15
+
+### Features
+- 確定している挙動を「とは限らない」でぼかす文を textlint で拾う by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/213
+- ラベル claude-review で Claude のレビューを動かす workflow を足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/216
+- 指示に添えた「(必須)」で他の指示が任意に読めないよう、textlint で検出する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/218
+- 会話採取で利用者の発言だけを出し、壊れた行のある transcript も読む by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/219
+### Refactoring
+- Unhobbling の点検で残った proofread・self-check・proofreader・crit の所見を直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/215
+- bats の所要時間を半分にし、落ちても困らないテストを減らす by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/217
+
 ## [2026.1214.1](https://github.com/usadamasa/japanese-writer/compare/2026.1214.0...2026.1214.1) - 2026-12-14
 
 ### Features
