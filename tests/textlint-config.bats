@@ -130,6 +130,9 @@ setup_file() {
   # 文をまたいで同じ助詞が並ぶ。文ごとに見れば重複は無い
   printf '# doc\n\n朝に起きる｡夜に寝る｡\n' >"$dir/joshi-across.md"
 
+  # release train の直訳
+  printf '# doc\n\nリリース列車に載せて出す。\n' >"$dir/release-train.md"
+
   local i rest
   for i in "${!PROSE_CASES[@]}"; do
     rest="${PROSE_CASES[$i]#*|}"
@@ -203,6 +206,13 @@ check_rewrite_cases() {
   run grep -cF '。' "$FIXTURES/two-sentences.md"
   [ "$output" = "1" ]
   run grep -cF '、' "$FIXTURES/two-sentences.md"
+  [ "$output" = "1" ]
+}
+
+@test "autofix はリリース列車をリリーストレインへ直す" {
+  run grep -cF '列車' "$FIXTURES/release-train.md"
+  [ "$output" = "0" ]
+  run grep -cF 'リリーストレインに載せて出す。' "$FIXTURES/release-train.md"
   [ "$output" = "1" ]
 }
 
