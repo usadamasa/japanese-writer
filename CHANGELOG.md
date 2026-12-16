@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026.1216.0](https://github.com/usadamasa/japanese-writer/compare/2026.1215.0...2026.1216.0) - 2026-12-16
+
+### Features
+- 「リリース列車」を「リリーストレイン」へ autofix する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/220
+
 ## [2026.1215.0](https://github.com/usadamasa/japanese-writer/compare/2026.1214.1...2026.1215.0) - 2026-12-15
 
 ### Features
