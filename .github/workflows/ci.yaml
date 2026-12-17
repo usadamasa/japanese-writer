@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       - name: go build
         run: go build ./...
@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       # shellcheck は shellcheck job が担うので､ここは Go の lint だけを走らせる
       - name: Run golangci-lint
@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       # 版を固定せず最新を入れる｡この job の目的は「今の Claude Code ランタイムが plugin を受理するか」を
       # 確かめること｡利用者側の Claude Code は自動更新されるので､固定版で通っても利用者の環境で
@@ -78,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       - name: Validate JSON / YAML against declared schemas
         run: task validate:schema
@@ -89,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       - name: Run bats tests
         run: bats tests/
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       # apt の shellcheck ではなく devShell で固定した版を使い､ローカルの task lint と結果を揃える
-      - uses: usadamasa/gh-manage/actions/setup-nix@main
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1217.0
 
       - name: Run shellcheck
         run: task lint:shell
@@ -112,7 +112,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/verify-actions-lock@main
+      - uses: usadamasa/gh-manage/actions/verify-actions-lock@v2026.1217.0
 
   ci-status-check:
     runs-on: ubuntu-slim

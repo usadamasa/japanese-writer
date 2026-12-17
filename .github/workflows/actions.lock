@@ -6,13 +6,13 @@ workflows:
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'usadamasa/gh-manage@main'
+        - 'usadamasa/gh-manage@v2026.1217.0'
     '.github/workflows/claude-review.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'usadamasa/gh-manage@main'
+        - 'usadamasa/gh-manage@v2026.1217.0'
     '.github/workflows/nix-cache.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'usadamasa/gh-manage@main'
+        - 'usadamasa/gh-manage@v2026.1217.0'
     '.github/workflows/pr-labels.yaml': []
     '.github/workflows/tagpr.yaml':
         - 'actions/checkout@v7.0.1'
@@ -66,9 +66,9 @@ dependencies:
         commit: 'sha1-047aec4b6c0ce166f52958b5a97f5a3d927fd65b'
         owner_id: 177122
         repo_id: 524603982
-    'usadamasa/gh-manage@main':
-        ref: 'main'
-        commit: 'sha1-e738ea20c186e12dde33cd9ec99eb3bda0c41c1b'
+    'usadamasa/gh-manage@v2026.1217.0':
+        ref: 'v2026.1217.0'
+        commit: 'sha1-0788596210351d03773846e93d2ad79e2d057588'
         owner_id: 513226
         repo_id: 1390013800
         uses:
