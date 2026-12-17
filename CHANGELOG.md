@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.1217.0](https://github.com/usadamasa/japanese-writer/compare/2026.1216.0...2026.1217.0) - 2026-12-17
+
+### Features
+- 影響の広がりを「〜に伝わる」で書く比喩を textlint で拾う by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/224
+- gh-manage をタグで呼び、Dependabot で更新できるようにする (claude-review のバッジの新しい配色も入る) by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/223
+
 ## [2026.1216.0](https://github.com/usadamasa/japanese-writer/compare/2026.1215.0...2026.1216.0) - 2026-12-16
 
 ### Features
