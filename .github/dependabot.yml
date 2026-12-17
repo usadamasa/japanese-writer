@@ -1,10 +1,6 @@
 # yaml-language-server: $schema=https://json.schemastore.org/dependabot-2.0.json
 version: 2
 updates:
-  # 3 つとも group は作らず、パッケージごとに PR を出させる。group の PR が開いた
-  # ままだと同じ group の更新が全部止まり、1 つの更新の不具合で他の更新まで
-  # 巻き添えになる。
-  #
   # go.mod / go.sum を上げても flake.nix の vendorHash はずれない。flake.nix で
   # buildGoModule しているのは外部ツールの jv だけで、このリポジトリの module は
   # nix でビルドしていない。
@@ -19,6 +15,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      gh-manage:
+        patterns:
+          - usadamasa/gh-manage*
 
   # devShell の Go と lint ツールの版は flake.lock の nixpkgs の rev で決まる。
   # nix の対象は flake.lock の input の更新だけで、security updates は出ない。
