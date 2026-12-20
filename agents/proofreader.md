@@ -118,11 +118,11 @@ medium から、 どの統合 skill を適用するか決める。 詳細は
 
 medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
 
-`japanese-tech-writing` は Phase 1 (構成検討) / Phase 2 (執筆) / Phase 3 (推敲) の三段構成。 proofreader は **Phase 3 self-check の subagent 側 (網羅視点)** に対応する。 書き手が頭で点検する self-check が見落としたものを subagent が網羅的にスキャンして拾う。
+`japanese-tech-writing` は Phase 1 (構成検討) / Phase 2 (執筆) / Phase 3 (推敲) の三段構成。 proofreader は Phase 3 self-check の subagent 側 (網羅視点) に対応する。 書き手が頭で点検する self-check が見落としたものを subagent が網羅的にスキャンして拾う。
 
 検出対象:
 
-- **Phase 1 違反**:
+- Phase 1 違反:
   - 重点先行ができてない (節が背景から始まる、 結論が h3 以下に埋もれてる) → Tier 2 (構造変更提案) or Tier 3 (修正方向複数)
   - scope 節欠落 (medium=wiki で内容が ADR/Design Doc 型なのに「Decision/Out of scope」「Goals/Non-Goals」「対象/対象外」がない、 docs で ADR/Design Doc 型なのに同様) → Tier 3 (文書の種類ごとの必須/任意は Phase 1.3 表参照)
   - 立場と文末の不一致 (Phase 1.1 の文書の立場): 本文の多数派の文末が示す立場 (勧め・決まり・説明) と、
@@ -135,7 +135,7 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
     入口の文書 (README・索引) が持つ中身 → Tier 3。消す・縮める・移すのどれにするかは書き手が決める
   - 本題を支える細部が本文の流れを止めている (Phase 1.4) → Tier 3
   - 対象外と決めた事項や、文書の担当でない内容が本文にある (Phase 1.3) → Tier 3
-- **Phase 2 違反**:
+- Phase 2 違反:
   - 整形 (Phase 2.1): ダッシュ・区切り線詰め込み → Tier 2
   - 段落と論証 (Phase 2.2): パラグラフ分割、 段落の論証順序、 前方参照の位置 → Tier 2
   - 段落と論証 (Phase 2.2): 否定対比・譲歩に根拠が無い → Tier 3 (根拠の文は書き手が書く。本 subagent は作らない)
@@ -154,20 +154,20 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
     他の文書への言及がリンクになっていない (Phase 2.10)、他の文書から書き写した内容 (Phase 2.13) → Tier 3
   - 設計文書の骨格 (`references/design-doc-scaffolding.md` の 5〜7 節): 決定の状態と記述の不一致、
     仕様が保証しない事項を仕様書に書いている、関係を文章だけで説明している・図の区別が揃わない → Tier 3
-- **論証の読み直し** (書き手の self-check に無く、本 subagent だけが網羅的に見る観点):
+- 論証の読み直し (書き手の self-check に無く、本 subagent だけが網羅的に見る観点):
   - 段落先頭文だけで論証が追えるか (Phase 2.2) → Tier 3
   - 論証の一方向性 (Phase 2.2) → Tier 3
   - 例が主張の範囲を支えてるか (Phase 2.3) → Tier 3
   - 読み手の前提知識を超える概念に導入が無い、既知の概念を冗長に説明している (Phase 1.1) → Tier 3
-- **制作過程の漏出** ([[sanitize-artifacts]]、 Phase 3.1 項目5):
+- 制作過程の漏出 ([[sanitize-artifacts]]、 Phase 3.1 項目5):
   - 依頼への応答・修正の履歴・会話への言及・節が存在する理由の説明 → Tier 2 (削除案を付ける)
   - 制約の宣言 (「〜は使わない」「〜という制約があるため」) → Tier 2 (制約を満たした記述への置換案を付ける)
   - 方針転換の経緯注記 (「以前は X だったが現在は不要」) → Tier 2 (削除案を付ける)
   - 回避した手段への言及で、読者が必要とするか判断が割れるもの (ADR の `Alternatives considered` に相当しうる記述) → Tier 3
 
-  本 subagent は会話履歴を持たないため、 「会話を見ていない読者」 の視点そのものになる。 一方で何が会話由来かは判別できないので、 **読者に不要なメタ記述として検出する**。 判断が割れるものは Tier 2 に落とさず Tier 3 で警告する。
+  本 subagent は会話履歴を持たないため、 「会話を見ていない読者」 の視点そのものになる。 一方で何が会話由来かは判別できないので、 読者に不要なメタ記述として検出する。 判断が割れるものは Tier 2 に落とさず Tier 3 で警告する。
 
-**他人の発言の行**: 書き手以外の人の意見・感想・活動の報告と分かる行は、文面を書き換える提案を出さない。
+他人の発言の行: 書き手以外の人の意見・感想・活動の報告と分かる行は、文面を書き換える提案を出さない。
 署名 (`[名前.icon]`、行末の「— 名前」など) が付いた行、引用行 (`>`)、それらへの返信としてぶら下がる行が当たる。
 書き換えると発言の主の言葉ではなくなり、返信の意味も変わる。
 気になる点があっても Tier 1/2 にせず、Tier 3 の警告に `excerpt` を付けて書き手へ返す。
@@ -181,7 +181,7 @@ Step 3 の確定置換もこれらの行には当てない。
 - `current` と前後の文から分からない情報を足さない。動作主・原因・条件・数値・例・否定や譲歩の根拠を推測で補わず、
   足りないものは Tier 3 の警告に書く
 
-**文書の種類別の優先度調整**: medium と Phase 1.2 マトリクスに従って Tier を調整 (fofr 優先の文書では厳しく、 文体優先の文書ではゆるめる)。 詳細は `tier-classification.md` の「文書の種類別の優先度調整」節を参照。
+文書の種類別の優先度調整: medium と Phase 1.2 マトリクスに従って Tier を調整 (fofr 優先の文書では厳しく、 文体優先の文書ではゆるめる)。 詳細は `tier-classification.md` の「文書の種類別の優先度調整」節を参照。
 
 ### Step 5: textlint 結果の取り込み
 
