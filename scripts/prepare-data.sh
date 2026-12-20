@@ -1,11 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 # prepare-data.sh
-# plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) に、hook と crit が使うものを用意する。
+# plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) に、hook と skill が使うものを用意する。
 #
-#   1. crit の approve 後 prompt を data の crit/ へ複製する (crit の prompt のリンク先を版に依らず固定する)
-#   2. textlint-run.sh を data の bin/ へ複製する
-#   3. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
+#   1. textlint-run.sh を data の bin/ へ複製する
+#   2. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
 #
 # textlint-run.sh を plugin の bin/ に置かないのは、claude.ai が bin/ にファイルを持つ plugin を
 # 受け付けないため。skill は data の bin/ の固定パスで呼び、sandbox の excludedCommands にもそのパスで載せる。
@@ -18,7 +17,7 @@ set -euo pipefail
 # 入力の中身で判定するので、版の文字列を上げ忘れたローカルの変更でもビルドし直す。
 #
 # --check を付けると何も書かずに点検だけする。--if-stale がビルドを省く状態で、置かれた
-# バイナリが検証に通り、crit の複製が今の版と同じなら 0、欠けがあれば項目を挙げて 1 を返す。
+# バイナリが検証に通り、textlint-run.sh の複製が今の版と同じなら 0、欠けがあれば項目を挙げて 1 を返す。
 # sandbox の中から準備済みかを確かめるのに使う。
 #
 # 検証は exit 0 だけでは足りない。ルールは go:embed でバイナリへ焼き込まれるので、古い
@@ -79,8 +78,6 @@ esac
 BIN_DIR="$DATA/bin"
 GATE="$BIN_DIR/writing-gate"
 STAMP="$BIN_DIR/.inputs.cksum"
-CRIT_SRC="$ROOT/crit/on_finish_approved.md"
-CRIT_DST="$DATA/crit/on_finish_approved.md"
 TEXTLINT_SRC="$ROOT/scripts/textlint-run.sh"
 TEXTLINT_DST="$BIN_DIR/textlint-run.sh"
 
@@ -138,9 +135,6 @@ if [ "$CHECK" = true ]; then
       gaps+=("置かれた writing-gate が検証に通りません (process-leak を拾わない): $GATE")
     fi
   fi
-  if ! cmp -s "$CRIT_SRC" "$CRIT_DST"; then
-    gaps+=("data の crit の prompt が今の版と違います: $CRIT_DST")
-  fi
   if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
     gaps+=("data の textlint-run.sh が今の版と違います: $TEXTLINT_DST")
   fi
@@ -150,23 +144,12 @@ if [ "$CHECK" = true ]; then
     done
     exit 1
   fi
-  say "点検 ok: writing-gate と crit の prompt と textlint-run.sh は準備済みです: $GATE"
+  say "点検 ok: writing-gate と textlint-run.sh は準備済みです: $GATE"
   exit 0
 fi
 
 # ---------------------------------------------------------------------------
-# 1. crit の prompt
-# ---------------------------------------------------------------------------
-if ! cmp -s "$CRIT_SRC" "$CRIT_DST"; then
-  mkdir -p "$DATA/crit" || die "ディレクトリを作成できません: $DATA/crit"
-  # リンク越しに読まれている最中でも欠けないよう、隣へ書いてから置き換える
-  cp "$CRIT_SRC" "$CRIT_DST.tmp" || die "crit の prompt を複製できません: $CRIT_DST"
-  mv -f "$CRIT_DST.tmp" "$CRIT_DST" || die "crit の prompt を置き換えられません: $CRIT_DST"
-  say "crit の prompt を更新しました: $CRIT_DST"
-fi
-
-# ---------------------------------------------------------------------------
-# 2. textlint-run.sh
+# 1. textlint-run.sh
 # ---------------------------------------------------------------------------
 if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
   mkdir -p "$BIN_DIR" || die "ディレクトリを作成できません: $BIN_DIR"
@@ -178,7 +161,7 @@ if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
 fi
 
 # ---------------------------------------------------------------------------
-# 3. writing-gate
+# 2. writing-gate
 # ---------------------------------------------------------------------------
 if ! inputs=$(input_cksum); then
   die "ビルドの入力の cksum を計算できません: $ROOT"
