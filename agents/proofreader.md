@@ -148,7 +148,7 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
   - 箇条書きの lead-in コロン (Phase 2.8) → Tier 2
   - 英文略号 (Phase 2.9): `e.g.` `i.e.` `etc.` 等 → Tier 1 (和訳が一意)
   - リンクテキスト (Phase 2.10): 「こちら」「click here」「詳細」 → Tier 1/2
-  - 演出抑制 (Phase 2.11): 感嘆符、 ALL CAPS、 FAQ 形式 → Tier 2
+  - 演出抑制 (Phase 2.11): 強調の太字、 感嘆符、 ALL CAPS、 FAQ 形式 → Tier 2
   - LLM っぽい表現 (Phase 2.12): 予告と総括、 正面から系、 空虚な形容 → Tier 2/3
   - 動作の主体の取り違え (Phase 2.4)、表や箇条書きに性質の違う項目が混ざる・並び順が揃わない (Phase 2.8)、
     他の文書への言及がリンクになっていない (Phase 2.10)、他の文書から書き写した内容 (Phase 2.13) → Tier 3
