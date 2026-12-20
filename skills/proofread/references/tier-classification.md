@@ -80,7 +80,7 @@ Tier 2 は問い合わせずに適用されるので、`suggestion` は元の文
 
 動作: subagent が警告のみ return。 親は Stage 1 の報告に警告として載せる。 ユーザーが Stage 1.5 (deep-dive) で詳細を要求できる。 Tier 3 自体は apply 対象外。
 
-Phase 3 self-check との重複: 上記「論理構造の違反」のうち重点先行と scope 節は、 書き手が Phase 3 で頭で点検済みであっても subagent が再度スキャンする。書き手の主観が見落としたものを拾うのが目的。警告だけ出して、 ユーザーが必要なら deep-dive で詳細確認できる。
+上記「論理構造の違反」のうち重点先行と scope 節は、 書き手が Phase 3 の self-check で点検済みであっても subagent が再度スキャンする。
 
 ## Tier 判定の優先順位
 

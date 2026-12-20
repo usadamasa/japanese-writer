@@ -209,7 +209,7 @@ description: >-
 | スキル | 境界 |
 |----|----|
 | [[japanese-tech-writing]] | Phase 1.6「書かないこと」は書く前の取捨、本スキルは書いた後の除去。Phase 3.1 の self-check から呼ばれる |
-| [[proofread]] | 別コンテキストの proofreader subagent が網羅視点で同じ観点をスキャンする。書き手の点検との重複は健全 |
+| [[proofread]] | 別コンテキストの proofreader subagent が網羅視点で同じ観点をスキャンする。書き手の点検との役割分担は [[japanese-tech-writing]] の Phase 3.2 にある |
 | 書き手の文体スキル ([[proofread]] の `style_check` で差し込む) | 「一つの声で書かれているか」の判定基準を持つ |
 | [[writing-feedback]] | 新しい漏出パターンをルールへ登録する導線 |
 
