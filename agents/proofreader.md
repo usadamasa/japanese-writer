@@ -118,7 +118,7 @@ medium から、 どの統合 skill を適用するか決める。 詳細は
 
 medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
 
-`japanese-tech-writing` は Phase 1 (構成検討) / Phase 2 (執筆) / Phase 3 (推敲) の三段構成。 proofreader は Phase 3 self-check の subagent 側 (網羅視点) に対応する。 書き手が頭で点検する self-check が見落としたものを subagent が網羅的にスキャンして拾う。
+`japanese-tech-writing` は Phase 1 (構成検討) / Phase 2 (執筆) / Phase 3 (推敲) の三段構成。 proofreader は Phase 3 self-check の subagent 側 (網羅視点) に対応する。 書き手の self-check との役割分担は同 skill の Phase 3.2 にある。
 
 検出対象:
 
