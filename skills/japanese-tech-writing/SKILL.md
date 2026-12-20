@@ -242,7 +242,7 @@ Phase 1 の構成案 (見出し草案 + scope 節) を埋めていく。
 | タイミング | 書き上げ直後 | self-check の後、外部へ出す前 |
 | 重み | 軽い (人間が暗算で回す) | 重い (subagent 別コンテキスト) |
 
-両者が同じ観点を重ねて見るのは意図した形になる。前者が気付きベース、後者が網羅ベース。self-check が見落とした太字過多を proofread が拾い、proofread が判定しにくい「重点先行できてるか」を self-check が拾う。
+両者が同じ観点を重ねて見るのは意図した形になる。前者が気付きベース、後者が網羅ベース。self-check が見落とした強調の太字を proofread が拾い、proofread が判定しにくい「重点先行できてるか」を self-check が拾う。
 
 ---
 
@@ -277,7 +277,7 @@ textlint-check (機械点検) は proofread の内側で呼ばれるので、直
 
 検出される指摘の例:
 
-- 太字強調・コロン継続・hype 表現・冗長表現 (Phase 2.12 の "preset で機械検出するもの" 節参照)
+- 太字強調 (一部だけ。残りは Phase 2.11 に従って読み返す)・コロン継続・hype 表現・冗長表現 (Phase 2.12 の "preset で機械検出するもの" 節参照)
 - 半角句読点の混入 (prh で全角「。、」へ autofix する)
 - 一文の長さ・連続助詞・二重否定 (`preset-ja-technical-writing`)
 - 英文略号 (e.g., i.e., etc.) の混入 (Phase 2.9、textlint-check の prh ルールセット)
