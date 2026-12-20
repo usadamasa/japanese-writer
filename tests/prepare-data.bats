@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # prepare-data.sh のテスト
 #
-# plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) へ writing-gate と crit の prompt を用意する。
+# plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) へ writing-gate と textlint-run.sh を用意する。
 # go は PATH 上のモックで置き換え、ビルドは呼び出しの記録だけを見る。
 bats_require_minimum_version 1.5.0
 
@@ -231,15 +231,15 @@ freeze_writes() {
   [[ "$output" == *"process-leak"* ]]
 }
 
-@test "--check は data の crit の prompt が古ければ exit 1 する" {
+@test "--check は data の textlint-run.sh が古ければ exit 1 する" {
   run "$SCRIPT_PATH"
   [ "$status" -eq 0 ]
-  printf '\n追記\n' >>"$ROOT/crit/on_finish_approved.md"
+  printf '\n# 追記\n' >>"$ROOT/scripts/textlint-run.sh"
   freeze_writes
 
   run "$SCRIPT_PATH" --check
   [ "$status" -eq 1 ]
-  [[ "$output" == *"crit"* ]]
+  [[ "$output" == *"欠け: data の textlint-run.sh"* ]]
   [ "$(go_calls)" -eq 1 ]
 }
 
@@ -247,34 +247,29 @@ freeze_writes() {
   run "$SCRIPT_PATH"
   [ "$status" -eq 0 ]
   printf '\n' >>"$ROOT/writing-gate/internal/rules/rules.json"
-  printf '\n追記\n' >>"$ROOT/crit/on_finish_approved.md"
+  printf '\n# 追記\n' >>"$ROOT/scripts/textlint-run.sh"
   freeze_writes
 
   run "$SCRIPT_PATH" --check
   [ "$status" -eq 1 ]
   [[ "$output" == *"前回のビルドと違"* ]]
-  [[ "$output" == *"crit"* ]]
+  [[ "$output" == *"欠け: data の textlint-run.sh"* ]]
 }
 
 # =============================================================================
-# crit の prompt
+# textlint-run.sh
 # =============================================================================
 
-@test "crit の prompt を data の crit/ へ複製する" {
-  run "$SCRIPT_PATH"
-  [ "$status" -eq 0 ]
-  cmp -s "$ROOT/crit/on_finish_approved.md" "$DATA/crit/on_finish_approved.md"
-}
-
-@test "--if-stale でビルドしないときも crit の prompt は新しい版の内容に揃える" {
+@test "--if-stale でビルドしないときも textlint-run.sh は新しい版の内容に揃える" {
   run "$SCRIPT_PATH" --if-stale
   [ "$status" -eq 0 ]
-  printf '\n追記\n' >>"$ROOT/crit/on_finish_approved.md"
+  printf '\n# 追記\n' >>"$ROOT/scripts/textlint-run.sh"
 
   run "$SCRIPT_PATH" --if-stale
   [ "$status" -eq 0 ]
   [ "$(go_calls)" -eq 1 ]
-  cmp -s "$ROOT/crit/on_finish_approved.md" "$DATA/crit/on_finish_approved.md"
+  [ -x "$DATA/bin/textlint-run.sh" ]
+  cmp -s "$ROOT/scripts/textlint-run.sh" "$DATA/bin/textlint-run.sh"
 }
 
 # =============================================================================

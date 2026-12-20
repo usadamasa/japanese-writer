@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 # session-start-prepare.sh
-# SessionStart hook: plugin の data ディレクトリに writing-gate と crit の prompt を用意する。
+# SessionStart hook: plugin の data ディレクトリに writing-gate と textlint-run.sh を用意する。
 #
 # plugin を update すると置き場のディレクトリが版ごとに変わる。data は update をまたいで
 # 残るので、ここで入力の差分を見てビルドし直せば、利用者が setup を実行し直す必要がない。

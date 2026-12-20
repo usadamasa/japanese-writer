@@ -9,8 +9,7 @@
 # 置いた mock を差し替えるときは ln -f で張り直す。上書きで書くと共有の実体を書き換えてしまう。
 
 # スクリプトが使う実コマンド。PATH にはこれらの wrapper だけを載せる。
-# go / npx / crit は検出対象のコマンドなので、ホストに同名の実在コマンドがあっても
-# 見えてはいけない (crit は CRIU の image tool として /usr/bin に入っていることがある)。
+# go / npx は検出対象のコマンドなので、ホストに同名の実在コマンドがあっても見えてはいけない。
 # ディレクトリごと PATH に足すと同居するそれらまで見えてしまうので、個別に持ち込む
 PLUGIN_TREE_COMMANDS=(
   basename
@@ -27,7 +26,6 @@ PLUGIN_TREE_COMMANDS=(
   mkdir
   mktemp
   mv
-  readlink
   rm
   sort
   touch
@@ -116,7 +114,6 @@ setup_plugin_tree() {
   ROOT="$WORKDIR/plugin"
   mkdir -p "$ROOT/writing-gate/internal/rules"
   cp -R "$SRC/scripts" "$ROOT/scripts"
-  cp -R "$SRC/crit" "$ROOT/crit"
   cp -R "$SRC/hooks" "$ROOT/hooks"
   cp "$SRC/go.mod" "$ROOT/go.mod"
   cp "$SRC/writing-gate/main.go" "$ROOT/writing-gate/main.go"
@@ -130,10 +127,8 @@ setup_plugin_tree() {
   HOME="$WORKDIR/home"
   mkdir -p "$HOME"
   export HOME
-  # HOME を差し替えても、ホストの XDG_CONFIG_HOME が残っていると実端末の crit の置き場を読み書きする
-  unset XDG_CONFIG_HOME
 
-  # mock (go / npx / crit) はテストごとの MOCK_PATH に置き、テストが消したり差し替えたりする
+  # mock (go / npx) はテストごとの MOCK_PATH に置き、テストが消したり差し替えたりする
   MOCK_PATH="$WORKDIR/mockbin"
   mkdir -p "$MOCK_PATH"
   PATH="$MOCK_PATH:$SHARED_WRAP"

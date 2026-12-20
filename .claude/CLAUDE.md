@@ -19,7 +19,7 @@ Product Brief は writing-product-briefs から入り、文章は japanese-tech-
 
 ```text
 ユーザー
-├─ /japanese-writer:setup ── 自動の準備が失敗したとき、crit をリンクするとき
+├─ /japanese-writer:setup ── セットアップをしたいとき
 ├─ 書く ── japanese-tech-writing (Phase 1 構成 → 2 執筆 → 3 推敲)
 │             └─ 外部へ出す文書なら Phase 3 の最後に proofread を呼ぶ
 ├─ Product Brief を書く・点検する ── writing-product-briefs (項目の型と点検の観点)
@@ -32,7 +32,6 @@ Product Brief は writing-product-briefs から入り、文章は japanese-tech-
 │         ├─ style_check で差し込んだ文体 skill (任意)
 │         └─ domain_check で差し込んだ用語 skill (任意)
 ├─ /japanese-writer:writing-feedback ── 言い回しを直されたとき
-│    ├─ crit の approve 後の prompt (crit/on_finish_approved.md) からも呼ばれる
 │    └─ 構成・文脈の指摘は inbox へ書くだけにする
 ├─ /japanese-writer:writing-retrospective ── 思い出したとき、dream を回すとき
 │    └─ inbox・crit の記録・セッションログを棚卸しして japanese-tech-writing の規範へ入れる
@@ -82,7 +81,7 @@ CI と同じ確認は task で手元でも通せる。
 | `area: textlint` | textlint-check と同梱の textlint config、prh のルール |
 | `area: proofread` | proofread skill、proofreader subagent、sanitize-artifacts |
 | `area: tech-writing` | japanese-tech-writing の文章規範、writing-product-briefs |
-| `area: feedback` | writing-feedback、writing-retrospective、crit の approve 後の prompt |
+| `area: feedback` | writing-feedback、writing-retrospective |
 | `area: setup` | setup skill、SessionStart hook による writing-gate のビルドと data ディレクトリの準備 |
 | `area: dev` | CI、lint、テスト、Taskfile、flake、保守用の skill と docs |
 
