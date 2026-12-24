@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026.1224.0](https://github.com/usadamasa/japanese-writer/compare/2026.1217.0...2026.1224.0) - 2026-12-24
+
+### Features
+- proofread の dispatch 失敗時の動作を、回数ではなく失敗の種類で決める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/227
+- 「〜が日常」「印の付いた」を textlint で拾い、強調の太字を規範で禁止する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/230
+- 検証の観点を「確かめる箇所」で名付ける文を textlint で拾えるようにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/232
+- 全環境を指す括弧書きの環境名を textlint で検出できるようにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/237
+### Refactoring
+- crit の approve 後 prompt を agents-config へ移し、setup の --crit を外す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/228
+### Documentation
+- self-check と proofread の役割分担を、Phase 3.2 の 1 か所で直せるようにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/229
+- 規範の文書自身を「強調のための太字を使わない」に合わせる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/231
+### Dependencies
+- Bump nixpkgs from `78cc855` to `a349d4b` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/222
+
 ## [2026.1217.0](https://github.com/usadamasa/japanese-writer/compare/2026.1216.0...2026.1217.0) - 2026-12-17
 
 ### Features
