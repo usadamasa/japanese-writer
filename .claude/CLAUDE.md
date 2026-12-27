@@ -46,7 +46,7 @@ writing-gate の設計とルールの置き場は [writing-gate/README.md](../wr
 
 plugin を使う前提 ([README.md](../README.md) のインストール節) に加えて、次を用意する。
 
-- flakes を有効にした [Nix](https://nixos.org/)。Go・task・golangci-lint・shellcheck・bats・jq・
+- flakes を有効にした [Nix](https://nixos.org/)。Go・task・golangci-lint・govulncheck・shellcheck・bats・jq・
   [jv](https://github.com/santhosh-tekuri/jsonschema) は `flake.nix` の devShell で揃える。バージョンは `flake.lock` が固定する
   nixpkgs で決まる。nixpkgs に無い jv は `flake.nix` の中でソースからビルドする。CI も同じ flake を使う
 - [direnv](https://direnv.net/) と [nix-direnv](https://github.com/nix-community/nix-direnv)。`.envrc` が
@@ -65,7 +65,8 @@ CI と同じ確認は task で手元でも通せる。
 | ---- | ---- |
 | `task build` | `bin/writing-gate` をビルドする |
 | `task test` | ビルドしてから Go のテストと bats を実行する |
-| `task lint` | golangci-lint と shellcheck を実行する |
+| `task lint` | golangci-lint と shellcheck と govulncheck を実行する |
+| `task vulncheck` | 到達する既知の脆弱性を govulncheck で調べる。CI と週次の vulncheck workflow も同じ task で合否を決める |
 | `task validate` | `claude plugin validate --strict` と、JSON / YAML が宣言した schema での検証を実行する |
 
 参考にした・翻案した skill・gist・書籍は [ACKNOWLEDGMENTS.md](../ACKNOWLEDGMENTS.md) に載せる。

@@ -16,10 +16,11 @@ tasks:
       - bats tests/
 
   lint:
-    desc: golangci-lint と shellcheck を実行する
+    desc: golangci-lint と shellcheck と govulncheck を実行する
     cmds:
       - task: lint:go
       - task: lint:shell
+      - task: vulncheck
 
   lint:go:
     desc: golangci-lint を実行する
@@ -30,6 +31,18 @@ tasks:
     desc: 追跡しているシェルスクリプトと bats を shellcheck で点検する
     cmds:
       - git ls-files -z -- '*.sh' '*.bats' '*.bash' | xargs -0 shellcheck
+
+  vulncheck:
+    desc: 到達する既知の脆弱性を govulncheck の symbol モードで調べる (lint､CI､週次の vulncheck workflow が呼ぶ)
+    cmds:
+      - govulncheck ./...
+
+  vulncheck:module:
+    desc: 到達しない脆弱性も含めて module モードで調べる (週次の vulncheck workflow が結果を表示する)
+    # 修正版の無い到達しない脆弱性でも落ちるため､合否には入れない
+    cmds:
+      # リポジトリ直下に Go のパッケージが無いので､main パッケージのディレクトリで回す
+      - govulncheck -C writing-gate -scan module
 
   validate:
     desc: plugin の manifest と､JSON / YAML の schema を検証する

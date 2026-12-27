@@ -53,6 +53,18 @@ jobs:
       - name: Run golangci-lint
         run: task lint:go
 
+  # 定期実行は vulncheck.yaml が同じ task で回す
+  vulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1227.2
+
+      - name: Run govulncheck (symbol)
+        run: task vulncheck
+
   plugin-validate:
     name: claude plugin validate
     runs-on: ubuntu-latest
@@ -121,6 +133,7 @@ jobs:
     needs:
       - go-test
       - lint
+      - vulncheck
       - plugin-validate
       - json-schema
       - bats-test
