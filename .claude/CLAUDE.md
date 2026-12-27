@@ -12,8 +12,7 @@ writing-feedback skill が書き込む retrospective の inbox を指す。
 
 ## 構成
 
-入口は 2 つ。書くときは `japanese-tech-writing` が構成から推敲まで導き、書き上がったら
-`/japanese-writer:proofread` で添削する。
+書くときは `japanese-tech-writing` が構成から推敲まで導き、書き上がったら `/japanese-writer:proofread` で添削する。
 Product Brief は writing-product-briefs から入り、文章は japanese-tech-writing と proofread に従う。
 各部品の役割は、それぞれの SKILL.md と agent の定義にある。
 
@@ -48,17 +47,17 @@ writing-gate の設計とルールの置き場は [writing-gate/README.md](../wr
 plugin を使う前提 ([README.md](../README.md) のインストール節) に加えて、次を用意する。
 
 - flakes を有効にした [Nix](https://nixos.org/)。Go・task・golangci-lint・shellcheck・bats・jq・
-  [jv](https://github.com/santhosh-tekuri/jsonschema) は `flake.nix` の devShell で揃え、バージョンは `flake.lock` が固定する
+  [jv](https://github.com/santhosh-tekuri/jsonschema) は `flake.nix` の devShell で揃える。バージョンは `flake.lock` が固定する
   nixpkgs で決まる。nixpkgs に無い jv は `flake.nix` の中でソースからビルドする。CI も同じ flake を使う
 - [direnv](https://direnv.net/) と [nix-direnv](https://github.com/nix-community/nix-direnv)。`.envrc` が
   `use flake` で devShell を読み込むので `direnv allow` する
 - Claude Code CLI (`task validate` が `claude plugin validate` を呼ぶ)
 
-`go.mod` の `go` ディレクティブは devShell の `go_1_27` と系列を揃え、`GOTOOLCHAIN=local` でずれたら失敗させる。
+`go.mod` の `go` ディレクティブは devShell の Go と系列を揃え、`GOTOOLCHAIN=local` でずれたら失敗させる。
 `go` 行は利用者の手元で SessionStart hook がビルドするときの下限も兼ねるので、セキュリティ修正のバージョンに合わせる。
 ツールのバージョンを上げるときは `nix flake update` で `flake.lock` を更新する。
-Go は nixpkgs のバージョンが修正バージョンに届かない間、`flake.nix` の `devGo` が go.dev の配布バイナリへ差し替え、
-jv も同じ Go でビルドする。
+Go は nixpkgs のバージョンが修正バージョンに届かない間、`flake.nix` の `devGo` が go.dev の配布バイナリへ差し替える。
+jv も devShell の Go でビルドする。
 
 CI と同じ確認は task で手元でも通せる。
 
@@ -85,7 +84,7 @@ CI と同じ確認は task で手元でも通せる。
 | `area: setup` | setup skill、SessionStart hook による writing-gate のビルドと data ディレクトリの準備 |
 | `area: dev` | CI、lint、テスト、Taskfile、flake、保守用の skill と docs |
 
-移設を取りやめた agy-delegation (#19) には area を付けない。
+agy-delegation の issue ([#19](https://github.com/usadamasa/japanese-writer/issues/19)) には area を付けない。
 
 - PR の本文に、閉じる issue を `Closes #N` で 1 行ずつ書く。pr-labels workflow (gh-manage の reusable workflow の呼び出し) が issue の種類と area のラベルを PR へ写す。
 - issue を閉じない PR は、`gh pr create --label` で種類と area のラベルを付けて作る。選び方は `github-ops:labeling-github-issues` skill。

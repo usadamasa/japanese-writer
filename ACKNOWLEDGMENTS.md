@@ -1,7 +1,7 @@
 # 謝辞
 
 この plugin の skill・hook・ルールは、次の資料を参考にし、または翻案して作った。
-各 skill の `## 出典` 節には、原典のどの部分をどこへ取り込んだかの詳細がある。
+取り込んだ先の `## 出典` 節には、原典のどの部分をどこへ取り込んだかの詳細がある。
 
 ## 他の作者の skill・gist・投稿
 
@@ -24,9 +24,9 @@
 | ---- | ---- |
 | 文化庁「公用文作成の考え方」(令和4年改定) | [japanese-tech-writing](skills/japanese-tech-writing/SKILL.md) の Phase 1 の読み手意識、Phase 2 の平易さと数字・日付の書き方 |
 | 木下是雄『理科系の作文技術』(中公新書, 1981) | [japanese-tech-writing](skills/japanese-tech-writing/SKILL.md) の Phase 1 の重点先行・パラグラフライティング・事実と意見の区別 |
-| 結城浩『数学文章作法 推敲編』 | [japanese-tech-writing](skills/japanese-tech-writing/SKILL.md) の Phase 3 の self-check の形式、Phase 2.5 の一文の長さの閾値 |
+| 結城浩『数学文章作法 推敲編』(筑摩書房, 2014) | [japanese-tech-writing](skills/japanese-tech-writing/SKILL.md) の Phase 3 の self-check の形式、Phase 2.5 の一文の長さの閾値 |
 
 ## 追記の手順
 
 新しい出典を取り込んだら、取り込んだ先の `## 出典` 節とこのファイルの両方へ書く。
-手順は `.claude/skills/crediting-sources/SKILL.md` にある。
+手順は [crediting-sources](.claude/skills/crediting-sources/SKILL.md) skill にある。
