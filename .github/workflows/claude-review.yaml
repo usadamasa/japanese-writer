@@ -36,11 +36,12 @@ jobs:
         with:
           persist-credentials: false
       - id: review
-        uses: usadamasa/gh-manage/actions/claude-review@v2026.1217.0
+        uses: usadamasa/gh-manage/actions/claude-review@v2026.1227.0
         with:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # 利用者の手元で動くもの: plugin の宣言、hook、script、writing-gate の Go、textlint の設定、jq
-          # prh と writing-gate の rules.json は writing-feedback が日常的に足すので固定せず、review-instructions で判定させる
+          # 当たっただけでは high にならず、変更の内容で判定される。prh と writing-gate の rules.json は writing-feedback が
+          # 日常的に足すので含めず、high にする変更を review-instructions に書く
           high-risk-paths: |
             ^\.claude-plugin/
             ^hooks/
@@ -69,6 +70,6 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: usadamasa/gh-manage/actions/claude-review-post@v2026.1217.0
+      - uses: usadamasa/gh-manage/actions/claude-review-post@v2026.1227.0
         with:
           verdict: ${{ needs.judge.outputs.verdict }}
