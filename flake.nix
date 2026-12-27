@@ -85,6 +85,7 @@
               go
               go-task
               golangci-lint
+              govulncheck
               shellcheck
               bats
               jq
