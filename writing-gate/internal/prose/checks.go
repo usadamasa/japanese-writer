@@ -142,13 +142,13 @@ func checkSentenceEndingRepeat(doc *Document, rs *rules.RuleSet) []Finding {
 		}
 		if suffix == runSuffix {
 			runLen++
-			runEnd = s.Line
+			runEnd = s.End
 			continue
 		}
 		flush()
 		runSuffix = suffix
 		runStart = s.Line
-		runEnd = s.Line
+		runEnd = s.End
 		runLen = 1
 	}
 	flush()
@@ -247,7 +247,7 @@ func checkStyleMix(doc *Document, rs *rules.RuleSet) []Finding {
 	// 例の上限を先に当てると、上限より後ろで書いた文が漏れる｡
 	var focused []Sentence
 	for _, s := range minority {
-		if doc.InFocus(s.Line, s.Line) {
+		if doc.InFocus(s.Line, s.End) {
 			focused = append(focused, s)
 		}
 	}

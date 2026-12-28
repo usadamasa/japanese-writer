@@ -249,6 +249,25 @@ func TestCheckSentenceEndingRepeat(t *testing.T) {
 				"検証は pre-commit が担う｡\n",
 			want: false,
 		},
+		{
+			name: "折り返した文が混ざっても、同じ語尾が 3 文続いたら拾う",
+			src: "設定は config/ にある原本から\n生成している｡\n" +
+				"生成物はコミットしている｡\n" +
+				"検証は pre-commit で実施している｡\n",
+			want: true,
+		},
+		{
+			name: "句点の無い一文改行でも、同じ語尾が 3 文続いたら拾う",
+			src: "設定は原本から生成している\n" +
+				"生成物はコミットしている\n" +
+				"検証は pre-commit で実施している\n",
+			want: true,
+		},
+		{
+			name: "折り返した 1 文の行末が揃っていても拾わない",
+			src:  "原本から生成している\n設定と、手元で管理している\n鍵と、別に保存している\nログを消す｡\n",
+			want: false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -415,6 +434,34 @@ func TestCheckStyleMix(t *testing.T) {
 		}
 	})
 
+	t.Run("途中で折り返した文の切れ端を混在に数えない", func(t *testing.T) {
+		polite := "原本を生成します｡\n検証も行います｡\n結果を出力します｡\n鍵は要りません｡\n\n"
+		for _, src := range []string{
+			polite + "Crossref (`api.crossref.org`、鍵なし) に問い合わせ、一致したもの (接頭辞を除いた\n末尾の一致を含む) だけ補います｡\n",
+			polite + "- 一致したもの (接頭辞を除いた\n  末尾の一致を含む) だけ補います｡\n",
+			polite + "接頭辞を除いた\n`title` で照合します｡\n",
+		} {
+			if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
+				t.Errorf("style-mix は出ないはず: %q %v", src, findingIDs(got))
+			}
+		}
+	})
+
+	t.Run("つながない行の文体は数える", func(t *testing.T) {
+		polite := "原本を生成します｡\n検証も行います｡\n結果を出力します｡\n鍵は要りません｡\n\n"
+		for name, src := range map[string]string{
+			"句点の無い一文改行":  polite + "原本を編集した\n結果を出力します\n",
+			"表示でも改行される行": polite + "原本を編集した  \n結果を出力します｡\n",
+			"コードブロックの前":  polite + "原本を編集した\n```\nmake\n```\n結果を出力します｡\n",
+			"箇条書きの別の項目":  polite + "- 原本を編集した\n- 結果を出力します｡\n",
+			"折り返しの後の文":   polite + "原本を編集して\n`make`｡結果を出力した｡\n",
+		} {
+			if got := Check(ParseDocument("t.md", src), rs); !hasRule(got, "style-mix") {
+				t.Errorf("%s: style-mix を検出するはず: %v", name, findingIDs(got))
+			}
+		}
+	})
+
 	t.Run("文数が少なければ拾わない", func(t *testing.T) {
 		src := "設定を生成する｡\nこの節は補足です｡\n"
 		if got := Check(ParseDocument("t.md", src), rs); hasRule(got, "style-mix") {
@@ -473,6 +520,13 @@ func TestCheckFocus(t *testing.T) {
 		}
 		if got := Check(parseFocused(src, 1), rs); hasRule(got, "style-mix") {
 			t.Errorf("多数派の行だけが Focus なら style-mix は出ないはず: %v", findingIDs(got))
+		}
+	})
+
+	t.Run("文体の混在は折り返した文の 2 行目だけが Focus でも拾う", func(t *testing.T) {
+		src := strings.Repeat("設定を生成する｡\n", 5) + "この節は、読む順序を示す\n補足です｡\n"
+		if got := Check(parseFocused(src, 7), rs); !hasRule(got, "style-mix") {
+			t.Errorf("style-mix を検出するはず: %v", findingIDs(got))
 		}
 	})
 

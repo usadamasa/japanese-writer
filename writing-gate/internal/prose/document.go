@@ -29,9 +29,10 @@ type Line struct {
 	Kind LineKind
 }
 
-// Sentence は 1 文｡行番号は文の開始行を指す｡
+// Sentence は 1 文｡Line は文の開始行、End は終了行を指す｡
 type Sentence struct {
 	Line  int
+	End   int
 	Text  string
 	Kind  LineKind
 	Block int // 同じ段落 (空行と非本文行で区切る) に属する文は同じ番号を持つ
@@ -66,6 +67,10 @@ var (
 	commentRe    = regexp.MustCompile(`(?s)<!--(.*?)-->`)
 	disableRe    = regexp.MustCompile(`writing-gate-disable([^\n]*)`)
 	sentenceSep  = regexp.MustCompile(`[｡。．]`)
+	// lineEndRe は文がその行で終わっている行末｡句点の後ろの閉じ括弧や太字の記号も許す｡
+	lineEndRe = regexp.MustCompile(`[｡。．！？!?：:][」』）)】〉>"'*_]*$`)
+	// hardBreakRe は表示でも改行される行末 (空白 2 つ、バックスラッシュ、br タグ)｡
+	hardBreakRe = regexp.MustCompile(`(  |\\|<br\s*/?>\s*)$`)
 )
 
 // ParseDocument は markdown 本文を解析する｡
@@ -170,7 +175,7 @@ func cleanText(text string) string {
 	return strings.TrimSpace(text)
 }
 
-// extractSentences は行を文へ割る｡
+// extractSentences は行を文へ割る｡途中で折り返した文は次の行とつないで 1 文にする｡
 //
 // 段落 (Block) は空行と非本文行で区切る｡語尾の連続はこの単位で見る｡
 // 見出しをまたいだ「連続」は読み手に連続として届かないため｡
@@ -179,8 +184,10 @@ func extractSentences(lines []Line) []Sentence {
 	block := 0
 	prevKind := KindBody
 	prevBlank := true
+	wrapped := wrappedLines(lines)
+	open := false // out の末尾の文が次の行へ続くか
 
-	for _, ln := range lines {
+	for i, ln := range lines {
 		if strings.TrimSpace(ln.Text) == "" {
 			if !prevBlank {
 				block++
@@ -195,14 +202,58 @@ func extractSentences(lines []Line) []Sentence {
 		prevKind = ln.Kind
 
 		body := cleanText(ln.Text)
-		if body == "" {
-			continue
+		parts := splitSentences(body)
+		// 行頭のインラインコードを除いた残りが句点で始まる行では、続いてきた文はそこで終わる｡
+		if loc := sentenceSep.FindStringIndex(body); loc != nil && loc[0] == 0 {
+			open = false
 		}
-		for _, s := range splitSentences(body) {
-			out = append(out, Sentence{Line: ln.Num, Text: s, Kind: ln.Kind, Block: block})
+		if open && len(parts) > 0 {
+			last := &out[len(out)-1]
+			last.Text += parts[0]
+			last.End = ln.Num
+			parts = parts[1:]
 		}
+		for _, s := range parts {
+			out = append(out, Sentence{Line: ln.Num, End: ln.Num, Text: s, Kind: ln.Kind, Block: block})
+			open = true
+		}
+		open = open && wrapped[i]
 	}
 	return out
+}
+
+// wrappedLines は、文の途中で折り返して次の行へ続く行を true にして返す｡
+//
+// 句点を 1 つも含まない段落は、一文改行で句点を省いた書き方と区別できないため、つながない｡
+// 箇条書きの項目は、空行を挟まずに続く本文行までを 1 つの段落として見る｡
+func wrappedLines(lines []Line) []bool {
+	wrapped := make([]bool, len(lines))
+	for start := 0; start < len(lines); {
+		end := start + 1
+		if k := lines[start].Kind; k == KindBody || k == KindList {
+			for end < len(lines) && continuesParagraph(lines[end-1], lines[end]) {
+				end++
+			}
+		}
+
+		hasSep := false
+		for _, ln := range lines[start:end] {
+			hasSep = hasSep || sentenceSep.MatchString(cleanText(ln.Text))
+		}
+		for i := start; hasSep && i < end-1; i++ {
+			text := lines[i].Text
+			wrapped[i] = !hardBreakRe.MatchString(text) && !lineEndRe.MatchString(strings.TrimSpace(text))
+		}
+		start = end
+	}
+	return wrapped
+}
+
+// continuesParagraph は next が prev と同じ段落の続きかを返す｡
+// 行番号が飛ぶのは、除去したコードブロックを挟むとき｡
+func continuesParagraph(prev, next Line) bool {
+	return next.Kind == KindBody && next.Num == prev.Num+1 &&
+		strings.TrimSpace(prev.Text) != "" && strings.TrimSpace(next.Text) != ""
 }
 
 // splitSentences は句点で文へ割る｡句点で終わらない末尾の断片も 1 文として扱う｡
