@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026.1228.0](https://github.com/usadamasa/japanese-writer/compare/2026.1224.0...2026.1228.0) - 2026-12-28
+
+### Features
+- claude-review のリスクを変更の内容で決める gh-manage v2026.1227.0 へ上げる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/238
+- claude-review を上限の回数で止める gh-manage の版へ上げる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/240
+- ci: 低リスクの Dependabot PR に auto-merge を予約する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/242
+- ci: govulncheck を CI と週次の workflow で回す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/243
+- claude-review が 110,000 bytes までの差分を読む gh-manage v2026.1228.2 へ上げる by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/245
+- 折り返した文の誤検出を直し、「窓」「床」「正本」の拾えていない形を足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/246
+### Documentation
+- writing-product-briefs まわりに残る proofread の指摘を直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/241
+### Dependencies
+- Bump actions/create-github-app-token from 3.4.0 to 3.5.0 by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/236
+- Bump Songmu/tagpr from 1.22.0 to 1.22.1 by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/234
+- Bump nixpkgs from `a349d4b` to `23bf328` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/235
+### Other
+- refactor(nix): Go の差し替えを gh-manage の patch-go に切り替える by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/244
+
 ## [2026.1224.0](https://github.com/usadamasa/japanese-writer/compare/2026.1217.0...2026.1224.0) - 2026-12-24
 
 ### Features
