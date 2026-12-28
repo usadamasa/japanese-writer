@@ -138,58 +138,12 @@ medium から、 どの統合 skill を適用するか決める。 詳細は
 `domain_check.skill` または `tiering_ref` が読めなかったときは、 該当 step を skip して
 `failures` に記録し、 残りの step は続行する (F2)。
 
-### Step 4: 文章規範チェック (Phase 1/2/3 を網羅視点でスキャン)
+### Step 4: 文章規範チェック (対応表を網羅視点でスキャン)
 
 medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
 
-検出対象:
-
-- Phase 1 違反:
-  - 重点先行ができてない (節が背景から始まる、 結論が h3 以下に埋もれてる) → Tier 2 (構造変更提案) or Tier 3 (修正方向複数)
-  - scope 節欠落 (medium=wiki で内容が ADR/Design Doc 型なのに「Decision/Out of scope」「Goals/Non-Goals」「対象/対象外」がない、 docs で ADR/Design Doc 型なのに同様) → Tier 3 (文書の種類ごとの必須/任意は Phase 1.3 表参照)
-  - 立場と文末の不一致 (Phase 1.1 の文書の立場): 本文の多数派の文末が示す立場 (勧め・決まり・説明) と、
-    別の立場の文末が混ざる → Tier 3。本 subagent は依頼の行き先を知らないので、立場は本文の手がかりと
-    medium (Phase 1.2 の立場の既定) から推定するだけにし、警告には多数派の立場と外れた文を書いて直す向きは示さない。
-    揃っている文末、同じ立場の中の強さの差、手順末尾の 1 文だけの「〜しましょう」、
-    勧めや決まりの文書の中で事実や道具の動作を説明する文は検出しない。
-    「〜します」「〜する」は決まりと説明が共有する形なので、「〜します」と「〜する」の間では混在を立てない
-  - 書かないことの違反 (Phase 1.6): 読み手の判断や行動を変えない記述、本文に固定した変わりやすい値や列挙、
-    入口の文書 (README・索引) が持つ中身 → Tier 3。消す・縮める・移すのどれにするかは書き手が決める
-  - 本題を支える細部が本文の流れを止めている (Phase 1.4) → Tier 3
-  - 対象外と決めた事項や、文書の担当でない内容が本文にある (Phase 1.3) → Tier 3
-- Phase 2 違反:
-  - 整形 (Phase 2.1): ダッシュ・区切り線詰め込み → Tier 2
-  - 段落と論証 (Phase 2.2): パラグラフ分割、 段落の論証順序、 前方参照の位置 → Tier 2
-  - 段落と論証 (Phase 2.2): 否定対比・譲歩に根拠が無い → Tier 3 (根拠の文は書き手が書く。本 subagent は作らない)
-  - 論証の厳密さ (Phase 2.3): 因果の機構未説明、 譲歩の宙吊り → Tier 3
-  - 述語の選び方 (Phase 2.3): 欠陥を長所とも読める否定の述語で書く、目的を断片や成り立たせたい事柄の決まらない述語で書く
-    → Tier 2
-  - 視点と語り (Phase 2.4): 受動態多用 → Tier 3
-  - 一文の長さ (Phase 2.5): 100 字超 / 読点 3 個以上 → Tier 2 (textlint preset でも検出)
-  - 数字・日付の表記 (Phase 2.7): 「午前10時」 → Tier 1 (一意に修正可能)
-  - 箇条書きの lead-in コロン (Phase 2.8) → Tier 2
-  - リンクテキスト (Phase 2.10): 「こちら」「click here」「詳細」 → Tier 1/2
-  - 演出抑制 (Phase 2.11): 強調の太字 → Tier 2
-    - 太字を外す案は、`**` を表示させるために隣へ置いた半角スペースも一緒に消す
-    - 手順書で、見落とすと事故やデータの破損につながる操作の注意に付いた太字 → Tier 3。外すと注意が目に留まりにくくなるため、
-      残すかは書き手が決める
-  - LLM っぽい表現 (Phase 2.12): 予告と総括、 中身の無い形容と動詞 → Tier 2/3
-  - 動作の主体の取り違え (Phase 2.4)、表や箇条書きに性質の違う項目が混ざる・並び順が揃わない (Phase 2.8)、
-    他の文書への言及がリンクになっていない (Phase 2.10)、他の文書から書き写した内容 (Phase 2.13) → Tier 3
-  - 設計文書の骨格 (`references/design-doc-scaffolding.md` の 5〜7 節): 決定の状態と記述の不一致、
-    仕様が保証しない事項を仕様書に書いている、関係を文章だけで説明している・図の区別が揃わない → Tier 3
-- 論証の読み直し (書き手の self-check に無く、本 subagent だけが網羅的に見る観点):
-  - 段落先頭文だけで論証が追えるか (Phase 2.2) → Tier 3
-  - 論証の一方向性 (Phase 2.2) → Tier 3
-  - 例が主張の範囲を支えてるか (Phase 2.3) → Tier 3
-  - 読み手の前提知識を超える概念に導入が無い、既知の概念を冗長に説明している (Phase 1.1) → Tier 3
-- 制作過程の漏出 ([[sanitize-artifacts]]、 Phase 3.1 項目5):
-  - 依頼への応答・修正の履歴・会話への言及・節が存在する理由の説明 → Tier 2 (削除案を付ける)
-  - 制約の宣言 (「〜は使わない」「〜という制約があるため」) → Tier 2 (制約を満たした記述への置換案を付ける)
-  - 方針転換の経緯注記 (「以前は X だったが現在は不要」) → Tier 2 (削除案を付ける)
-  - 回避した手段への言及で、読者が必要とするか判断が割れるもの (ADR の `Alternatives considered` に相当しうる記述) → Tier 3
-
-  本 subagent は会話履歴を持たないため、 「会話を見ていない読者」 の視点そのものになる。 一方で何が会話由来かは判別できないので、 読者に不要なメタ記述として検出する。 判断が割れるものは Tier 2 に落とさず Tier 3 で警告する。
+`${CLAUDE_PLUGIN_ROOT}/skills/proofread/references/tier-classification.md` を `Read` し、「規範と Tier の対応」の表を上から順に、
+1 行ずつ本文に当てる。何を検出し、どの Tier にするかは、表とその注で決め、文書の種類による調整は本 Step の最後に行う。読み込まなかった skill の行は飛ばす。
 
 通読で書き出した案 (Step 1): 1 件ずつ、元の文と前後の文に照らして「意味の保持」を確かめる。
 
@@ -212,7 +166,7 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
 気になる点があっても Tier 1/2 にせず、Tier 3 の警告に `excerpt` を付けて書き手へ返す。
 Step 3 の確定置換もこれらの行には当てない。
 
-`${CLAUDE_PLUGIN_ROOT}/skills/proofread/references/tier-classification.md` に従って Tier 1/2/3 候補を抽出。 各候補に対し `{id, category, line, current, suggestion or excerpt}` を組み立てる。
+検出した各候補に対し `{id, category, line, current, suggestion or excerpt}` を組み立てる。
 
 `suggestion` は次の条件をすべて満たす形で書く。満たす書き換えが書けなければ、その候補は Tier 3 にして `excerpt` を付ける。
 
@@ -228,9 +182,10 @@ textlint は親が実行済み。 本 subagent は `Read` で `lint_result_path`
 textlint を自分で起動せず、 `textlint-check` skill も呼ばない (`Bash` も `mcp__textlint__*` も持たない)。
 
 JSON の中身から:
-- `applied_fixes` → 既にファイルへ適用済み。 Tier 1 として記録する (subagent 側で Edit し直さない)
-- `remaining_issues` のうち、 修正案を一意に書けるもの (冗長表現、 表記ゆれ) → Tier 2 (suggestion 付き)
-- `remaining_issues` のうち、 構造的で修正方向が複数あるもの (一文長すぎ、 助詞の重複) → Tier 3
+- `applied_fixes` → 既にファイルへ適用済み。 記録だけを行い、 subagent 側で Edit し直さない
+- `remaining_issues` → 1 件ずつ分類する
+
+どちらの Tier も `tier-classification.md` の「textlint 由来」に従う。
 
 `lint_result_path` が読めなかったときは、 分類を諦めて `failures` に記録して続行する (F1)。
 textlint 自体の実行失敗は親が検出してエラー終了するため、 ここには届かない。

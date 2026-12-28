@@ -159,6 +159,9 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 規範の文には文書名・指摘の引用・社名・識別子・ヒット数を入れない。規範は公開リポジトリに入り、
 出所を書くとそのプロジェクトの情報が残る。例が要るなら、元の文書と無関係な題材で作り直す。
 
+proofread でも拾う規範なら、`proofread/references/tier-classification.md` の「規範と Tier の対応」の表へ 1 行足す。
+表に無い規範は、proofreader が検出しない。
+
 書いた節は [[proofread]] を `medium: "docs"` で通す。
 
 ### Step 6: 記録して閉じる
@@ -180,5 +183,5 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 |----|----|
 | [[writing-feedback]] | 言い回しを 1 件ずつ機械のルールにする。構造・文脈の指摘は inbox へ置き、本スキルが拾う |
 | [[japanese-tech-writing]] | 規範の本体。本スキルはそこへ書き足す |
-| [[proofread]] | 文書 1 本の添削。proofreader は規範を読むので、規範へ入れた観点は次の添削から点検に使われる |
+| [[proofread]] | 文書 1 本の添削。規範へ入れた観点は、対応表へ 1 行足すと次の添削から点検に使われる |
 | [[sanitize-artifacts]] | 漏出の型の正本 |
