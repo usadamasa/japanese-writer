@@ -43,16 +43,19 @@ inbox・持ち越しの候補・前回の実行時刻は、端末ローカルの
 
 | 入力 | 場所 | 読み方 |
 |----|----|----|
-| inbox | `<state>/inbox/*.md` | writing-feedback が見送った構造・文脈の指摘。1 ファイル 1 レビュー分。形式は [[writing-feedback]] が決める |
-| crit のコメント | セッションログ (`~/.claude/projects/*/*.jsonl`) と crit の記録 (`$XDG_STATE_HOME/crit` 配下の `review.json`) | 同梱のフィルタで機械的に取り出す (Step 1)。crit の記録は approve 後に消えるものが多く、コメントの大半はセッションログに残った approve 後 prompt から取れる |
-| 会話での訂正 | セッションログ | crit を通さずに文章を直させた発言。同梱のフィルタで文章を扱ったセッションの発言を取り出す (Step 1) |
+| inbox | `<state>/inbox/*.md` | そのまま読む (Step 1) |
+| crit のコメント | セッションログ (`~/.claude/projects/*/*.jsonl`) と crit の記録 (`$XDG_STATE_HOME/crit` 配下の `review.json`) | 同梱のフィルタで取り出す (Step 1) |
+| 会話での訂正 | セッションログ | 同梱のフィルタで取り出す (Step 1) |
 
 ## 手順
 
 ### Step 1: 採取する
 
+inbox は 1 ファイルが 1 回のレビューに当たり、writing-feedback が見送った構造・文脈の指摘を持つ。形式は [[writing-feedback]] が決める。
+
 crit のコメントは判断なしで取り出せるので、subagent を使わずにフィルタを当てる。
 フィルタ (`${CLAUDE_SKILL_DIR}/extract-crit-comments.jq`) は transcript の 1 行か `review.json` を受ける。
+crit の記録は approve 後に消えるものが多く、コメントの大半はセッションログに残った approve 後の prompt から取れる。
 出力はコメント 1 件 1 行の JSON で、本文・返信・指摘された文・ファイルパス・作成時刻を持つ。
 同じコメントは approve のたびに繰り返し埋め込まれるので、`id` で重複を除き、作成時刻の最も新しいものを残す。
 
@@ -75,7 +78,7 @@ jq -s -c --arg since "<last_run>" '
 crit の記録は `find` で辿らず `rg --files` で列挙する。書き手 (Claude) のコメントと、md 以外へのコメント
 (コードやその設計への意見が大半) は落とす。
 
-会話での訂正は、セッションログから利用者の発言を取り出して集める。
+会話での訂正は、crit を通さずに文章を直させた発言を指し、セッションログから利用者の発言を取り出して集める。
 フィルタ (`${CLAUDE_SKILL_DIR}/extract-user-utterances.jq`) は transcript 1 本を `-n -R` の生の行で受け、
 .md を編集したか japanese-writer の skill を呼んだセッションに絞って、発言 1 件 1 行の JSON
 (`session_id`、`timestamp`、`text`) を出す。読めない行は飛ばす。
@@ -147,6 +150,8 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 
 ### Step 5: 規範を書く
 
+規範を書き換えるリポジトリが cwd と違うときは、そのリポジトリを cwd にした別セッションで Step 5 以降を行う。
+
 規範は「何をするか」を先に、「なぜか」を後に書く。避ける形だけを並べず、向かう形を書く。
 
 規範の文には文書名・指摘の引用・社名・識別子・ヒット数を入れない。規範は公開リポジトリに入り、
@@ -166,8 +171,6 @@ Step 1 の出力と inbox を、`model: "sonnet"` の subagent に分けさせ�
 ```json
 {"last_run": "2026-11-07T06:00:00Z"}
 ```
-
-規範を書き換えたリポジトリが cwd と違うときは、そのリポジトリを cwd にした別セッションで Step 5 以降を行う。
 
 ## 関連スキル
 
