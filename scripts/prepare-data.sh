@@ -116,6 +116,10 @@ verify_gate() {
   printf '%s\n' "$errors"
 }
 
+textlint_is_current() {
+  [ -x "$TEXTLINT_DST" ] && cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"
+}
+
 # ---------------------------------------------------------------------------
 # --check: 何も書かずに点検する
 # ---------------------------------------------------------------------------
@@ -135,7 +139,7 @@ if [ "$CHECK" = true ]; then
       gaps+=("置かれた writing-gate が検証に通りません (process-leak を拾わない): $GATE")
     fi
   fi
-  if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
+  if ! textlint_is_current; then
     gaps+=("data の textlint-run.sh が今の版と違います: $TEXTLINT_DST")
   fi
   if [ "${#gaps[@]}" -gt 0 ]; then
@@ -151,14 +155,18 @@ fi
 # ---------------------------------------------------------------------------
 # 1. textlint-run.sh
 # ---------------------------------------------------------------------------
-if [ ! -x "$TEXTLINT_DST" ] || ! cmp -s "$TEXTLINT_SRC" "$TEXTLINT_DST"; then
+place_textlint() {
+  # 実行中の textlint-run.sh を途中で書き換えないよう、隣へ書いてから置き換える。
+  # 同時に動くビルドと取り合わないよう、名前に PID を入れる
+  local -r tmp="$TEXTLINT_DST.tmp.$$"
   mkdir -p "$BIN_DIR" || die "ディレクトリを作成できません: $BIN_DIR"
-  # 実行中の textlint-run.sh を途中で書き換えないよう、隣へ書いてから置き換える
-  cp "$TEXTLINT_SRC" "$TEXTLINT_DST.tmp" || die "textlint-run.sh を複製できません: $TEXTLINT_DST"
-  chmod +x "$TEXTLINT_DST.tmp" || die "textlint-run.sh に実行権限を付けられません: $TEXTLINT_DST"
-  mv -f "$TEXTLINT_DST.tmp" "$TEXTLINT_DST" || die "textlint-run.sh を置き換えられません: $TEXTLINT_DST"
+  cp "$TEXTLINT_SRC" "$tmp" || die "textlint-run.sh を複製できません: $TEXTLINT_DST"
+  chmod +x "$tmp" || die "textlint-run.sh に実行権限を付けられません: $TEXTLINT_DST"
+  mv -f "$tmp" "$TEXTLINT_DST" || die "textlint-run.sh を置き換えられません: $TEXTLINT_DST"
   say "textlint-run.sh を更新しました: $TEXTLINT_DST"
-fi
+}
+
+textlint_is_current || place_textlint
 
 # ---------------------------------------------------------------------------
 # 2. writing-gate
@@ -194,8 +202,19 @@ if ! errors=$(verify_gate "$WORK_DIR/writing-gate"); then
   die "ビルドした writing-gate の検証に失敗しました｡data の bin/ は前回のまま残します"
 fi
 
-# 置き換えの途中で Stop hook が古い stamp と新しいバイナリを組み合わせて見ても害はない
-# (stamp は再ビルドの判定にだけ使う)。先にバイナリ、後に stamp の順で置く
-mv -f "$WORK_DIR/writing-gate" "$GATE" || die "writing-gate を置き換えられません: $GATE"
-printf '%s\n' "$inputs" >"$STAMP" || die "stamp を書けません: $STAMP"
-say "検証 ok: process-leak を検出しました (errors=$errors): $GATE"
+# 前のバージョンの plugin のビルドが同時に動いていると、置いた直後に古い成果物で上書きされることがある。
+# ほかのビルドを待つとセッションの開始が遅れるので、lock は取らずに、置いた結果を確かめて置き直す
+readonly PLACE_ATTEMPTS=3
+for ((i = 0; i < PLACE_ATTEMPTS; i++)); do
+  cp "$WORK_DIR/writing-gate" "$WORK_DIR/placing" || die "writing-gate を複製できません: $WORK_DIR"
+  mv -f "$WORK_DIR/placing" "$GATE" || die "writing-gate を置き換えられません: $GATE"
+  textlint_is_current || place_textlint
+  if cmp -s "$WORK_DIR/writing-gate" "$GATE" && textlint_is_current; then
+    # stamp は再ビルドの判定にだけ使う。古いバイナリに新しい stamp が付くと次の --if-stale が
+    # ビルドを省くので、バイナリを確かめてから書く。逆の組み合わせは、ビルドし直すだけで害はない
+    printf '%s\n' "$inputs" >"$STAMP" || die "stamp を書けません: $STAMP"
+    say "検証 ok: process-leak を検出しました (errors=$errors): $GATE"
+    exit 0
+  fi
+done
+die "ほかのビルドに上書きされ続けて、今のバージョンの成果物を置けませんでした: $BIN_DIR"
