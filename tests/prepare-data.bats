@@ -105,6 +105,75 @@ teardown() {
 }
 
 # =============================================================================
+# Release のビルド済みのバイナリ
+# =============================================================================
+
+@test "Release のバイナリの sha256 が release-binaries.sha256 と合えば、go を呼ばずに置く" {
+  mock_release
+  rm "$MOCK_PATH/go"
+
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 0 ]
+  [ -x "$DATA/bin/writing-gate" ]
+  cmp -s "$DATA/bin/writing-gate" "$SHARED_TMPL/fake-gate-1"
+  [[ "$(cat "$WORKDIR/curl.log")" == "https://github.com/usadamasa/japanese-writer/releases/download/2026.0102.3/writing-gate-"* ]]
+}
+
+@test "Release のバイナリの sha256 が合わなければ使わず、go でビルドする" {
+  mock_release
+  # Release の物が、release-binaries.sha256 を作ったときと違う中身に入れ替わっている
+  printf '#!/bin/bash\necho tampered\n' >"$WORKDIR/curl-body"
+
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"sha256 が release-binaries.sha256 と合いません"* ]]
+  [ "$(go_calls)" -eq 1 ]
+  run ! grep -q tampered "$DATA/bin/writing-gate"
+}
+
+@test "Release から取れなければ go でビルドする" {
+  mock_release
+  printf 'curl: (22) The requested URL returned error: 404\n' >"$WORKDIR/curl-fail"
+
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Release から writing-gate を取れませんでした"* ]]
+  [ "$(go_calls)" -eq 1 ]
+  [ -x "$DATA/bin/writing-gate" ]
+}
+
+@test "release-binaries.sha256 が無ければ Release を見に行かず、go でビルドする" {
+  mock_release
+  rm "$ROOT/release-binaries.sha256"
+
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 0 ]
+  [ "$(curl_calls)" -eq 0 ]
+  [ "$(go_calls)" -eq 1 ]
+}
+
+@test "Release の物を使えず go も無ければ exit 1 し、data の bin/ にバイナリを置かない" {
+  mock_release
+  printf '#!/bin/bash\necho tampered\n' >"$WORKDIR/curl-body"
+  rm "$MOCK_PATH/go"
+
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"go が見つかりません"* ]]
+  [ ! -e "$DATA/bin/writing-gate" ]
+}
+
+@test "--if-stale は入力が前回と同じなら Release も見に行かない" {
+  mock_release
+  run "$SCRIPT_PATH"
+  [ "$status" -eq 0 ]
+
+  run "$SCRIPT_PATH" --if-stale
+  [ "$status" -eq 0 ]
+  [ "$(curl_calls)" -eq 1 ]
+}
+
+# =============================================================================
 # --if-stale
 # =============================================================================
 

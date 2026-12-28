@@ -17,6 +17,8 @@ permissions:
 jobs:
   tagpr:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tagpr.outputs.tag }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -33,5 +35,31 @@ jobs:
           permission-issues: read
 
       - uses: Songmu/tagpr@v1.22.1
+        id: tagpr
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+  # tagpr はタグを打ち、Release を draft で作る (.tagpr の release = draft)。
+  # writing-gate のバイナリと checksum を draft に載せてから公開する。利用者の手元の prepare-data.sh は、
+  # この Release から取った物を release-binaries.sha256 と照合して使う。
+  # 途中で落ちると draft が残る。この job をやり直せば、同じタグの draft に載せ直して公開する
+  release-assets:
+    needs:
+      - tagpr
+    if: needs.tagpr.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.tagpr.outputs.tag }}
+          persist-credentials: false
+
+      # ビルドの step には token が渡らない。platforms は action の既定 (scripts/release-checksums.sh の PLATFORMS と同じ)
+      - uses: usadamasa/gh-manage/actions/release-go-binaries@v2026.1228.19
+        with:
+          tag: ${{ needs.tagpr.outputs.tag }}
+          packages: |
+            writing-gate=./writing-gate

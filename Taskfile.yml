@@ -8,6 +8,16 @@ tasks:
       - mkdir -p bin
       - go build -o bin/ ./...
 
+  release:checksums:
+    desc: Release に載せる writing-gate の sha256 を release-binaries.sha256 へ書く (Go のソースか埋め込みルールを変えた PR で実行する)
+    cmds:
+      - scripts/release-checksums.sh
+
+  release:checksums:check:
+    desc: release-binaries.sha256 が今のソースと合うかを確かめる
+    cmds:
+      - scripts/release-checksums.sh --check
+
   test:
     desc: ビルドしてから Go のテストと prh のルールのテストと bats を実行する
     cmds:

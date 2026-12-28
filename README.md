@@ -11,6 +11,10 @@ Product Brief (解決策を決める前に、なぜその問題に取り組む�
 
 前提は Node.js (`npx`)、`jq`、Go。install の後に利用者が実行するコマンドは無い。
 
+writing-gate は、セッションの開始時に GitHub の Release からビルド済みのバイナリを取る。
+取った物は、plugin と一緒に配る `release-binaries.sha256` と sha256 が合うときだけ使う。
+取れないとき、合わないとき、配っていない OS と CPU の組み合わせのときは、手元の Go でビルドする。
+
 構成と開発の手順は [.claude/CLAUDE.md](.claude/CLAUDE.md) にある。
 
 ## ライセンス
