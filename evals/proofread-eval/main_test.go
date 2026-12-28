@@ -93,6 +93,14 @@ func TestParseStreamRequiresResult(t *testing.T) {
 	}
 }
 
+func TestJudgeRejectsAnotherModel(t *testing.T) {
+	a := newTestApp(t)
+	t.Setenv("FAKE_MODEL", "claude-opus-5-6")
+	if _, _, err := a.judgeMeaning(judgeModels[0], "a", "b"); err == nil || !strings.Contains(err.Error(), "claude-opus-5-6") {
+		t.Errorf("別のモデルの判定を受け取った: %v", err)
+	}
+}
+
 func TestChildEnvDropsParentSession(t *testing.T) {
 	got := strings.Join(childEnv([]string{
 		"PATH=/bin", "CLAUDECODE=1", "CLAUDE_CODE_SESSION_ID=x", "CLAUDE_EFFORT=low", "CLAUDE_CONFIG_DIR=/c",
@@ -140,7 +148,7 @@ func newTestApp(t *testing.T) *app {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: filepath.Join(testdata, "fake-claude.sh"), agy: filepath.Join(testdata, "fake-agy.sh"), limitUSD: 80, parallel: 4}
+	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: filepath.Join(testdata, "fake-claude.sh"), limitUSD: 80, parallel: 4}
 }
 
 func calls(t *testing.T) int {

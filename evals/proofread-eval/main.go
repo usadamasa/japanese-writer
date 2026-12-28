@@ -1,5 +1,5 @@
 // proofread-eval は、同じ下書きを素の Claude (A)・数行の指示 (B)・proofread (C) に推敲させ、
-// 意味の変化・読みやすさ・費用を比べる｡推敲は手元の Mac の claude、判定は agy を呼ぶ｡測り方は evals/README.md｡
+// 意味の変化・読みやすさ・費用を比べる｡推敲も判定も手元の Mac の claude を呼ぶ｡測り方は evals/README.md｡
 package main
 
 import (
@@ -21,6 +21,7 @@ const (
 	rounds           = 2
 	reviseBudgetUSD  = 3.0
 	draftBudgetUSD   = 1.0
+	judgeBudgetUSD   = 2.0
 	textlintDataPath = ".claude/plugins/data/japanese-writer-usadamasa/bin/textlint-run.sh"
 )
 
@@ -36,7 +37,6 @@ type app struct {
 	root     string // リポジトリの root
 	out      string
 	bin      string
-	agy      string
 	drafts   []string // pilot で試す下書きの id
 	only     string   // "revise" か "judge" なら、その段階だけを動かす
 	limitUSD float64
@@ -67,10 +67,9 @@ func run(args []string) error {
 	root := fl.String("root", ".", "リポジトリの root")
 	out := fl.String("out", "", "結果の置き場 (既定は <root>/tmp/proofread-eval)")
 	bin := fl.String("claude", "claude", "claude CLI")
-	agy := fl.String("agy", "agy", "agy CLI (判定役)")
 	only := fl.String("only", "", "pilot と run を片方の段階だけ動かす (revise か judge)")
 	drafts := fl.String("drafts", "", "pilot で試す下書きの id をコンマ区切りで指定する (既定は manifest の最初と最後)")
-	limit := fl.Float64("limit", 80, "claude の費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
+	limit := fl.Float64("limit", 80, "費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
 	parallel := fl.Int("parallel", 3, "同時に動かす数")
 	if err := fl.Parse(args); err != nil {
 		return err
@@ -89,7 +88,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	a := &app{root: abs, out: *out, bin: *bin, agy: *agy, only: *only, limitUSD: *limit, parallel: *parallel}
+	a := &app{root: abs, out: *out, bin: *bin, only: *only, limitUSD: *limit, parallel: *parallel}
 	if a.out == "" {
 		a.out = filepath.Join(abs, "tmp", "proofread-eval")
 	} else if a.out, err = filepath.Abs(a.out); err != nil {
@@ -181,7 +180,6 @@ func exists(path string) bool {
 type record struct {
 	CostUSD  float64   `json:"cost_usd"`
 	Turns    int       `json:"turns"`
-	Tokens   int       `json:"tokens,omitempty"`
 	Denials  int       `json:"permission_denials"`
 	Output   string    `json:"output,omitempty"`
 	Changes  []change  `json:"changes,omitempty"`
@@ -246,7 +244,7 @@ func (a *app) runJobs(jobs []job) error {
 		wg.Go(func() {
 			defer func() { <-sem }()
 			rec, rep, err := j.do()
-			rec.CostUSD, rec.Turns, rec.Tokens, rec.Denials = rep.CostUSD, rep.Turns, rep.Tokens, rep.Denials
+			rec.CostUSD, rec.Turns, rec.Denials = rep.CostUSD, rep.Turns, rep.Denials
 			base := strings.TrimSuffix(j.path, ".json")
 			path := j.path
 			if err != nil {
@@ -446,14 +444,23 @@ const meaningSchema = `{"type":"object","properties":{"changes":{"type":"array",
 
 const readabilitySchema = `{"type":"object","properties":{"winner":{"type":"string","enum":["1","2","tie"]},"reason":{"type":"string"}},"required":["winner","reason"],"additionalProperties":false}`
 
+// judge は道具を使わせずに 1 回だけ聞く｡指定と違うモデルが答えた判定は、判定役が混ざるので使わない｡
+func (a *app) judge(model, prompt, schema string) (reply, error) {
+	rep, err := inEmptyDir(func(dir string) (reply, error) {
+		return runClaude(a.bin, call{Dir: dir, Prompt: prompt, Model: model, Schema: schema, BudgetUSD: judgeBudgetUSD})
+	})
+	if err == nil && rep.Model != model {
+		err = fmt.Errorf("%s に判定を頼んだのに %q が答えました", model, rep.Model)
+	}
+	return rep, err
+}
+
 func (a *app) judgeMeaning(model, original, revised string) (record, reply, error) {
 	p, err := a.prompt("judge-meaning.txt", "{{ORIGINAL}}", normalize(original), "{{REVISED}}", normalize(revised))
 	if err != nil {
 		return record{}, reply{}, err
 	}
-	rep, err := inEmptyDir(func(dir string) (reply, error) {
-		return runAgy(a.agy, dir, model, p, meaningSchema)
-	})
+	rep, err := a.judge(model, p, meaningSchema)
 	if err != nil {
 		return record{}, rep, err
 	}
@@ -471,9 +478,7 @@ func (a *app) judgeReadability(model, first, second string) (record, reply, erro
 	if err != nil {
 		return record{}, reply{}, err
 	}
-	rep, err := inEmptyDir(func(dir string) (reply, error) {
-		return runAgy(a.agy, dir, model, p, readabilitySchema)
-	})
+	rep, err := a.judge(model, p, readabilitySchema)
 	if err != nil {
 		return record{}, rep, err
 	}
@@ -699,15 +704,12 @@ func (a *app) pilot() error {
 	if err := a.measure(1, sample); err != nil {
 		return err
 	}
-	if a.only == "judge" {
-		return nil
-	}
-	sum, err := (&app{out: filepath.Join(a.out, "round-1", "revise")}).spent()
+	sum, err := (&app{out: filepath.Join(a.out, "round-1")}).spent()
 	if err != nil {
 		return err
 	}
 	estimate := sum / float64(len(sample)) * float64(len(ds)*rounds)
-	fmt.Printf("試し測りの推敲は $%.2f｡推敲全体の見積もりは $%.2f (上限 $%.2f)\n", sum, estimate, a.limitUSD)
+	fmt.Printf("試し測りで済んだ分は $%.2f｡同じ段階を全体で動かす見積もりは $%.2f (上限 $%.2f)\n", sum, estimate, a.limitUSD)
 	if estimate > a.limitUSD {
 		return errors.New("見積もりが上限を超えます｡続けるかを決めてから --limit を上げてください")
 	}

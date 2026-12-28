@@ -27,8 +27,8 @@ C の出力は、Tier 2 まで適用したファイルにする。Tier 3 は件�
 | 直した量 | 原文の行のうち、変わった行の割合。合否には使わず、意味の指摘が少ないのが直していないためかを見る |
 | 規範ごとの検出数 | proofreader が返す JSON の分類ごとに数える |
 
-判定役は agy で呼ぶ Gemini Helium (`gemini-helium-high`)。推敲するのが Claude なので、Claude らしい文を好む偏りを避ける。
-判定役には道具を使わせず、空のディレクトリで動かす。ただし `~/.gemini/` に置いた個人の指示は、agy に止める設定が無く読まれる。
+判定役は Fable 5.2 (`claude-fable-5-2`)。推敲する Opus 5.6 とは別のモデルだが、同じ Claude なので、Claude らしい文を好む偏りは残りうる。
+判定役には道具と個人の設定を使わせず、空のディレクトリで動かす。
 判定役に渡す前に、半角の句読点を全角へ揃える。textlint の autofix が全角へ直すので、揃えないと字種だけで C だと見分けがつく。
 
 ## 合格の条件
@@ -55,26 +55,20 @@ C の出力は、Tier 2 まで適用したファイルにする。Tier 3 は件�
 
 ## 実行
 
-前提は、claude と agy にログインしていることと、入れてある japanese-writer がこの作業ツリーと同じ `textlint-run.sh` を持つこと。
+前提は、claude にログインしていることと、入れてある japanese-writer がこの作業ツリーと同じ `textlint-run.sh` を持つこと。
 proofread を直しながら試すときは、直すのに使った下書きを避けて `--drafts issue-32,gen-adr pilot` のように選び、`--out` で置き場を分ける。
 結果は `tmp/proofread-eval/` に残り、途中で止めても続きから再開する。
 
 ```sh
 task eval -- draft   # gen-* の下書きを書かせる。できたファイルはコミットする
 task eval -- check   # 判定役を確かめる
-task eval -- pilot   # 2 本で試し、推敲の費用を見積もる
+task eval -- pilot   # 2 本で試し、全体の費用を見積もる
 task eval -- run     # 12 本を 2 回ずつ測り、集計する
 ```
 
-agy は Claude Code の sandbox の中では起動しない。Claude Code に実行させるときは推敲だけを任せ、判定は普段のターミナルで動かす。
+推敲と判定は、`--only revise` と `--only judge` で分けて動かせる。
 
-```sh
-task eval -- --only revise run   # Claude Code から
-task eval -- --only judge run    # 普段のターミナルから
-```
-
-claude の費用の合計が 80 ドルに達すると、新しい呼び出しを始めない。上限は `--limit` で変える (`task eval -- --limit 100 run`)。
-agy は金額を出さないので、この上限には入らない。結果には token 数だけが残る。
+費用の合計が 80 ドルに達すると、新しい呼び出しを始めない。上限は `--limit` で変える (`task eval -- --limit 100 run`)。
 途中で plugin・下書き・プロンプトが変わると、違う版の結果が混ざるので止まる。
 
 終わったら、次を人が確かめる。
