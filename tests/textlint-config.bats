@@ -42,9 +42,15 @@ setup_file() {
     '手順は[こちら](https://example.com/a)を読む。' '' \
     '設定は[**詳細**][ref]を読む。' '' \
     '導入は[Click here](https://example.com/b)を読む。' '' \
+    '[詳細はこちら](https://example.com/d)' '' \
+    '[詳しくはこちらから](https://example.com/e)' '' \
+    '[続きを読む](https://example.com/f)' '' \
     '[ref]: https://example.com/c' >"$dir/vague-link.md"
   printf '%s\n' '# 詳細' '' \
     '手順は[設定の詳細](https://example.com/a)を読む。こちらも確かめる。' '' \
+    '[料金の詳細](https://example.com/c)' '' \
+    '[料金の詳細はこちら](https://example.com/d)' '' \
+    '[こちらの手順書](https://example.com/e)' '' \
     '> 手順は[こちら](https://example.com/b)を読む。' >"$dir/clear-link.md"
 
   "$REPO_ROOT/scripts/textlint-run.sh" \
@@ -121,7 +127,7 @@ count_prh() {
 @test "vague-link-text は行き先の分からないリンクテキストだけを指摘する" {
   run jq -r '[.remaining_issues[] | select((.filePath | endswith("/vague-link.md")) and .ruleId == "vague-link-text") | .line] | join(" ")' "$RESULT"
   [ "$status" -eq 0 ]
-  [ "$output" = "3 5 7" ]
+  [ "$output" = "3 5 7 9 11 13" ]
   run count_issues clear-link.md vague-link-text
   [ "$status" -eq 0 ]
   [ "$output" = "0" ]
