@@ -195,6 +195,12 @@ test('直訳語のルールは書き換え例に原語を示す', () => {
   assert.deepEqual(findings('git の根で実行する。', 'root を 「根」'), ['根 => root']);
 });
 
+test('「背景で走らせる」 は、背景と走るを別々の指摘にする', () => {
+  const text = 'テストを背景で走らせる。';
+  assert.deepEqual(findings(text, 'background を 「背景」'), ['背景 => バックグラウンド']);
+  assert.equal(findings(text, '「走る」').length, 1);
+});
+
 test('autofix はリリース列車をリリーストレインへ直す', () => {
   assert.equal(fixRules.replaceByRule('', 'リリース列車に載せて出す。'), 'リリーストレインに載せて出す。');
 });
