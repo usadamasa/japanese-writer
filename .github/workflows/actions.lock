@@ -6,15 +6,15 @@ workflows:
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'usadamasa/gh-manage@v2026.1227.2'
+        - 'usadamasa/gh-manage@v2026.1228.2'
     '.github/workflows/claude-review.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'usadamasa/gh-manage@v2026.1227.2'
+        - 'usadamasa/gh-manage@v2026.1228.2'
     '.github/workflows/dependabot-auto-merge.yaml':
         - 'dependabot/fetch-metadata@v3.1.0'
     '.github/workflows/nix-cache.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'usadamasa/gh-manage@v2026.1227.2'
+        - 'usadamasa/gh-manage@v2026.1228.2'
     '.github/workflows/pr-labels.yaml': []
     '.github/workflows/tagpr.yaml':
         - 'actions/checkout@v7.0.1'
@@ -22,7 +22,7 @@ workflows:
         - 'songmu/tagpr@v1.22.1'
     '.github/workflows/vulncheck.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'usadamasa/gh-manage@v2026.1227.2'
+        - 'usadamasa/gh-manage@v2026.1228.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -39,9 +39,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'anthropics/claude-code-action@v1.0.296':
-        ref: 'v1.0.296'
-        commit: 'sha1-d305b0f28abc435c6c13fb5a49abec683fbfc74f'
+    'anthropics/claude-code-action@v1.0.298':
+        ref: 'v1.0.298'
+        commit: 'sha1-bbf0250c9672175517039bce8e01e0ec1dfc7b23'
         owner_id: 76263028
         repo_id: 986421638
         uses:
@@ -76,13 +76,13 @@ dependencies:
         commit: 'sha1-73186501bab29a71f1a712b7b2268ee84ba29ed4'
         owner_id: 177122
         repo_id: 524603982
-    'usadamasa/gh-manage@v2026.1227.2':
-        ref: 'v2026.1227.2'
-        commit: 'sha1-eacb22b46e01763254bac96b0b40290f21691fae'
+    'usadamasa/gh-manage@v2026.1228.2':
+        ref: 'v2026.1228.2'
+        commit: 'sha1-c82920b8601b3c745d91c541d32eb911123308e3'
         owner_id: 513226
         repo_id: 1390013800
         uses:
-            - 'anthropics/claude-code-action@v1.0.296'
+            - 'anthropics/claude-code-action@v1.0.298'
             - 'determinatesystems/nix-installer-action@v23'
             - 'nicknovitski/nix-develop@v1.2.1'
             - 'nix-community/cache-nix-action@v7.0.2'
