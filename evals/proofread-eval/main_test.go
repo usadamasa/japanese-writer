@@ -273,3 +273,26 @@ func TestCorpusMatchesManifest(t *testing.T) {
 		}
 	}
 }
+
+func TestPilotUsesChosenDrafts(t *testing.T) {
+	a := newTestApp(t)
+	a.drafts = []string{"d2"}
+	if err := a.pilot(); err != nil {
+		t.Fatal(err)
+	}
+	if exists(a.revisePath(1, "C", "d1")) {
+		t.Error("選んでいない d1 も推敲した")
+	}
+	var r record
+	if err := readJSON(a.readabilityPath(1, judgeModels[0], "A", "d2", "c-first"), &r); err != nil {
+		t.Fatal(err)
+	}
+	if r.Reason == "" {
+		t.Error("判定の理由が残っていない")
+	}
+
+	a.drafts = []string{"d9"}
+	if err := a.pilot(); err == nil || !strings.Contains(err.Error(), "d9") {
+		t.Errorf("manifest に無い id で err = %v", err)
+	}
+}

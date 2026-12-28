@@ -56,6 +56,7 @@ C の出力は、Tier 2 まで適用したファイルにする。Tier 3 は件�
 ## 実行
 
 前提は、claude と agy にログインしていることと、入れてある japanese-writer がこの作業ツリーと同じ `textlint-run.sh` を持つこと。
+proofread を直しながら試すときは、直すのに使った下書きを避けて `--drafts issue-32,gen-adr pilot` のように選び、`--out` で置き場を分ける。
 結果は `tmp/proofread-eval/` に残り、途中で止めても続きから再開する。
 
 ```sh

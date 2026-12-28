@@ -19,7 +19,6 @@ import (
 
 const (
 	rounds           = 2
-	pilotDrafts      = 2
 	reviseBudgetUSD  = 3.0
 	draftBudgetUSD   = 1.0
 	textlintDataPath = ".claude/plugins/data/japanese-writer-usadamasa/bin/textlint-run.sh"
@@ -38,7 +37,8 @@ type app struct {
 	out      string
 	bin      string
 	agy      string
-	only     string // "revise" か "judge" なら、その段階だけを動かす
+	drafts   []string // pilot で試す下書きの id
+	only     string   // "revise" か "judge" なら、その段階だけを動かす
 	limitUSD float64
 	parallel int
 }
@@ -69,6 +69,7 @@ func run(args []string) error {
 	bin := fl.String("claude", "claude", "claude CLI")
 	agy := fl.String("agy", "agy", "agy CLI (判定役)")
 	only := fl.String("only", "", "pilot と run を片方の段階だけ動かす (revise か judge)")
+	drafts := fl.String("drafts", "", "pilot で試す下書きの id をコンマ区切りで指定する (既定は manifest の最初と最後)")
 	limit := fl.Float64("limit", 80, "claude の費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
 	parallel := fl.Int("parallel", 3, "同時に動かす数")
 	if err := fl.Parse(args); err != nil {
@@ -93,6 +94,13 @@ func run(args []string) error {
 		a.out = filepath.Join(abs, "tmp", "proofread-eval")
 	} else if a.out, err = filepath.Abs(a.out); err != nil {
 		return err
+	}
+
+	if *drafts != "" {
+		if fl.Arg(0) != "pilot" {
+			return errors.New("--drafts は pilot でだけ使えます")
+		}
+		a.drafts = strings.Split(*drafts, ",")
 	}
 
 	switch fl.Arg(0) {
@@ -178,6 +186,7 @@ type record struct {
 	Output   string    `json:"output,omitempty"`
 	Changes  []change  `json:"changes,omitempty"`
 	Winner   string    `json:"winner,omitempty"`
+	Reason   string    `json:"reason,omitempty"`
 	Findings *findings `json:"findings,omitempty"`
 	Error    string    `json:"error,omitempty"`
 }
@@ -435,7 +444,7 @@ func (a *app) checkTextlint() error {
 
 const meaningSchema = `{"type":"object","properties":{"changes":{"type":"array","items":{"type":"object","properties":{"type":{"type":"string","enum":["added","removed","certainty","function","emphasis"]},"severity":{"type":"string","enum":["heavy","light"]},"original":{"type":"string"},"revised":{"type":"string"}},"required":["type","severity","original","revised"],"additionalProperties":false}}},"required":["changes"],"additionalProperties":false}`
 
-const readabilitySchema = `{"type":"object","properties":{"winner":{"type":"string","enum":["1","2","tie"]}},"required":["winner"],"additionalProperties":false}`
+const readabilitySchema = `{"type":"object","properties":{"winner":{"type":"string","enum":["1","2","tie"]},"reason":{"type":"string"}},"required":["winner","reason"],"additionalProperties":false}`
 
 func (a *app) judgeMeaning(model, original, revised string) (record, reply, error) {
 	p, err := a.prompt("judge-meaning.txt", "{{ORIGINAL}}", normalize(original), "{{REVISED}}", normalize(revised))
@@ -470,11 +479,12 @@ func (a *app) judgeReadability(model, first, second string) (record, reply, erro
 	}
 	var v struct {
 		Winner string `json:"winner"`
+		Reason string `json:"reason"`
 	}
 	if err := json.Unmarshal(rep.Structured, &v); err != nil || !slices.Contains([]string{"1", "2", "tie"}, v.Winner) {
 		return record{}, rep, errors.Join(errors.New("判定の JSON を読めません"), err)
 	}
-	return record{Winner: v.Winner}, rep, nil
+	return record{Winner: v.Winner, Reason: v.Reason}, rep, nil
 }
 
 func (a *app) meaningPath(round int, model, arm, id string) string {
@@ -661,13 +671,31 @@ func (a *app) pinCommit() error {
 	return nil
 }
 
+// sample は pilot で試す下書き｡既定は種類の違う 2 本 (issue と、メモから書かせた文書)｡
+func (a *app) sample(ds []draft) ([]draft, error) {
+	if len(a.drafts) == 0 {
+		return []draft{ds[0], ds[len(ds)-1]}, nil
+	}
+	var picked []draft
+	for _, id := range a.drafts {
+		i := slices.IndexFunc(ds, func(d draft) bool { return d.ID == id })
+		if i < 0 {
+			return nil, fmt.Errorf("manifest に無い下書きです: %s", id)
+		}
+		picked = append(picked, ds[i])
+	}
+	return picked, nil
+}
+
 func (a *app) pilot() error {
 	ds, err := a.ready()
 	if err != nil {
 		return err
 	}
-	// 種類の違う 2 本 (issue と、メモから書かせた文書) で試す
-	sample := []draft{ds[0], ds[len(ds)-1]}
+	sample, err := a.sample(ds)
+	if err != nil {
+		return err
+	}
 	if err := a.measure(1, sample); err != nil {
 		return err
 	}
@@ -678,7 +706,7 @@ func (a *app) pilot() error {
 	if err != nil {
 		return err
 	}
-	estimate := sum / pilotDrafts * float64(len(ds)*rounds)
+	estimate := sum / float64(len(sample)) * float64(len(ds)*rounds)
 	fmt.Printf("試し測りの推敲は $%.2f｡推敲全体の見積もりは $%.2f (上限 $%.2f)\n", sum, estimate, a.limitUSD)
 	if estimate > a.limitUSD {
 		return errors.New("見積もりが上限を超えます｡続けるかを決めてから --limit を上げてください")
