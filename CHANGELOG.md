@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026.1228.1](https://github.com/usadamasa/japanese-writer/compare/2026.1228.0...2026.1228.1) - 2026-12-28
+
+### Features
+- feat: japanese-writer も同じ入口 scripts/plugin-build.sh でビルドできるようにする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/249
+
 ## [2026.1228.0](https://github.com/usadamasa/japanese-writer/compare/2026.1224.0...2026.1228.0) - 2026-12-28
 
 ### Features
