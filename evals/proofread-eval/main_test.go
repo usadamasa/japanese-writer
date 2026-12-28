@@ -119,11 +119,11 @@ func newTestApp(t *testing.T) *app {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
-	bin, err := filepath.Abs("testdata/fake-claude.sh")
+	testdata, err := filepath.Abs("testdata")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: bin, limitUSD: 80, parallel: 4}
+	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: filepath.Join(testdata, "fake-claude.sh"), agy: filepath.Join(testdata, "fake-agy.sh"), limitUSD: 80, parallel: 4}
 }
 
 func calls(t *testing.T) int {
@@ -140,8 +140,8 @@ func TestFullRunAndResume(t *testing.T) {
 	if err := a.full(); err != nil {
 		t.Fatal(err)
 	}
-	// 1 本 1 回につき推敲 3、意味 3x2、読みやすさ 2x2x2｡それを 2 本 x 2 回
-	if got, want := calls(t), (3+6+8)*4; got != want {
+	// 1 本 1 回につき推敲 3、意味 3、読みやすさ 2x2｡それを 2 本 x 2 回
+	if got, want := calls(t), (3+3+4)*4; got != want {
 		t.Errorf("呼び出し = %d 回, want %d", got, want)
 	}
 	b, err := os.ReadFile(filepath.Join(a.out, "report.md"))
@@ -149,8 +149,8 @@ func TestFullRunAndResume(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"| 意味の変化 | C 0 件 (重い指摘 0 件)、A 8 件 | 届いた |",
-		"| 読みやすさ | C の勝率は A に 75%、B に 75% | 届いた |", // Opus は全勝、Sonnet は並び順で割れて引き分け
+		"| 意味の変化 | C 0 件 (重い指摘 0 件)、A 4 件 | 届いた |",
+		"| 読みやすさ | C の勝率は A に 75%、B に 75% | 届いた |", // d1 は全勝、d2 は並び順で割れて引き分け
 		"| 費用 | C $2.00、A $0.40 | 届かない |",
 		"| Tier 2: 段落分割 | 4 |",
 	} {
@@ -184,16 +184,50 @@ func TestLimitStopsNewCalls(t *testing.T) {
 	}
 }
 
-func TestReadyRejectsMovedCommitAndOldTextlint(t *testing.T) {
+func TestOnlyReviseLeavesJudgingForLater(t *testing.T) {
+	a := newTestApp(t)
+	a.only = "revise"
+	if err := a.full(); err != nil {
+		t.Fatal(err)
+	}
+	if got := calls(t); got != 3*4 {
+		t.Errorf("推敲だけの呼び出し = %d 回, want %d", got, 3*4)
+	}
+	a.only = "judge"
+	if err := a.full(); err != nil {
+		t.Fatal(err)
+	}
+	if !exists(filepath.Join(a.out, "report.md")) {
+		t.Error("判定まで終えたのに report.md がない")
+	}
+}
+
+func TestReadyRejectsChangedInputsAndOldTextlint(t *testing.T) {
 	a := newTestApp(t)
 	if _, err := a.ready(); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeFile(filepath.Join(a.out, "commit.txt"), []byte("0000\n")); err != nil {
-		t.Fatal(err)
+	commit := func(path string) {
+		t.Helper()
+		if err := writeFile(filepath.Join(a.root, path), []byte("changed\n")); err != nil {
+			t.Fatal(err)
+		}
+		for _, args := range [][]string{
+			{"add", "."},
+			{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "t"},
+		} {
+			if out, err := exec.Command("git", append([]string{"-C", a.root}, args...)...).CombinedOutput(); err != nil {
+				t.Fatalf("git %v: %v: %s", args, err, out)
+			}
+		}
 	}
+	commit("evals/README.md")
+	if _, err := a.ready(); err != nil {
+		t.Errorf("結果に関わらない変更で止まった: %v", err)
+	}
+	commit("skills/proofread/SKILL.md")
 	if _, err := a.ready(); err == nil {
-		t.Error("別の commit の結果が混ざるのを止めなかった")
+		t.Error("測る skill が変わったのに止めなかった")
 	}
 	if err := writeFile(filepath.Join(os.Getenv("HOME"), textlintDataPath), []byte("v0\n")); err != nil {
 		t.Fatal(err)

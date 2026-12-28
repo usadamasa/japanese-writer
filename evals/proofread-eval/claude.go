@@ -19,9 +19,6 @@ const (
 	callTimeout = 30 * time.Minute
 )
 
-// judgeModels は判定役のモデル｡指摘の件数と勝率は、この 2 つの判定を合わせて数える｡
-var judgeModels = []string{"claude-opus-5-6", "claude-sonnet-5-6"}
-
 // call は claude -p の 1 回の呼び出し｡
 type call struct {
 	Dir       string
@@ -30,7 +27,6 @@ type call struct {
 	Tools     string   // --tools の値｡空なら道具を使わせない
 	Allowed   []string // 確認なしで許す道具
 	PluginDir string
-	Schema    string
 	BudgetUSD float64
 }
 
@@ -40,6 +36,7 @@ type reply struct {
 	Structured json.RawMessage
 	CostUSD    float64
 	Turns      int
+	Tokens     int // agy だけ｡agy は金額を出さない
 	Denials    int
 	Plugins    []plugin
 	Findings   *findings
@@ -81,9 +78,6 @@ func claudeArgs(c call) []string {
 	}
 	if c.PluginDir != "" {
 		args = append(args, "--plugin-dir", c.PluginDir)
-	}
-	if c.Schema != "" {
-		args = append(args, "--json-schema", c.Schema)
 	}
 	return args
 }
@@ -129,16 +123,15 @@ func runClaude(bin string, c call) (reply, error) {
 }
 
 type streamEvent struct {
-	Type       string          `json:"type"`
-	Subtype    string          `json:"subtype"`
-	Plugins    []plugin        `json:"plugins"`
-	Message    json.RawMessage `json:"message"`
-	IsError    bool            `json:"is_error"`
-	Result     string          `json:"result"`
-	Structured json.RawMessage `json:"structured_output"`
-	CostUSD    float64         `json:"total_cost_usd"`
-	Turns      int             `json:"num_turns"`
-	Denials    []any           `json:"permission_denials"`
+	Type    string          `json:"type"`
+	Subtype string          `json:"subtype"`
+	Plugins []plugin        `json:"plugins"`
+	Message json.RawMessage `json:"message"`
+	IsError bool            `json:"is_error"`
+	Result  string          `json:"result"`
+	CostUSD float64         `json:"total_cost_usd"`
+	Turns   int             `json:"num_turns"`
+	Denials []any           `json:"permission_denials"`
 }
 
 func parseStream(raw []byte) (reply, error) {
@@ -163,7 +156,7 @@ func parseStream(raw []byte) (reply, error) {
 				}
 			case "result":
 				finished = true
-				r.Text, r.Structured = ev.Result, ev.Structured
+				r.Text = ev.Result
 				r.CostUSD, r.Turns, r.Denials = ev.CostUSD, ev.Turns, len(ev.Denials)
 				if ev.IsError || ev.Subtype != "success" {
 					return r, fmt.Errorf("claude がエラーを返しました (%s): %s", ev.Subtype, ev.Result)
