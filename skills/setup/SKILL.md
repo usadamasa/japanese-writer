@@ -2,9 +2,8 @@
 name: setup
 description: >-
   japanese-writer plugin の自動準備 (SessionStart hook による writing-gate のビルド) が失敗したとき、
-  Stop hook が「writing-gate が見つかりません」と知らせたときに使う。
-  前提コマンドの確認と writing-gate のビルドと検証を 1 回で済ませる。
-  「セットアップして」「writing-gate をビルドして」と言われたときにも使う。
+  Stop hook が「writing-gate が見つかりません」と知らせたとき、
+  「セットアップして」「writing-gate をビルドして」と言われたときに使う。
 ---
 
 # setup
