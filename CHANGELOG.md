@@ -1,5 +1,21 @@
 # Changelog
 
+## [2026.1228.3](https://github.com/usadamasa/japanese-writer/compare/2026.1228.2...2026.1228.3) - 2026-12-28
+
+### Features
+- feat(textlint): 英語の術語の直訳語を、同じ文の語を条件にして検出する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/259
+- ci: low の PR の自動マージの workflow を足す (dry-run) by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/261
+### Bug Fixes
+- fix(textlint): 行き先の分からないリンクテキストを実際に指摘する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/262
+### Refactoring
+- prh-prose.yml のコメントを削り、ルールを問題の種類ごとの節へまとめ直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/254
+- skill の description を引くきっかけだけに縮める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/253
+- prh のルールの検査を単体テストへ下ろし、writing-gate を実物で通すテストを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/256
+- このリポジトリで plugin-dev を有効にする by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/257
+### Documentation
+- 棚卸しで残した文書の修正 3 件をまとめて直す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/258
+- docs(tech-writing): 効き目が見えない規範を指示文から外し、一覧に残す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/260
+
 ## [2026.1228.2](https://github.com/usadamasa/japanese-writer/compare/2026.1228.1...2026.1228.2) - 2026-12-28
 
 ### Features
