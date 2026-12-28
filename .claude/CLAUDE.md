@@ -56,7 +56,8 @@ plugin を使う前提 ([README.md](../README.md) のインストール節) に�
 `go.mod` の `go` ディレクティブは devShell の Go と系列を揃え、`GOTOOLCHAIN=local` でずれたら失敗させる。
 `go` 行は利用者の手元で SessionStart hook がビルドするときの下限も兼ねるので、セキュリティ修正のバージョンに合わせる。
 ツールのバージョンを上げるときは `nix flake update` で `flake.lock` を更新する。
-Go は nixpkgs のバージョンが修正バージョンに届かない間、`flake.nix` の `devGo` が go.dev の配布バイナリへ差し替える。
+Go は nixpkgs のバージョンが修正バージョンに届かない間、input の `patch-go` (usadamasa/gh-manage の `nix/patch-go`) が go.dev の配布バイナリへ差し替える。
+差し替えるバージョンを上げるときは gh-manage を直してから `nix flake update patch-go` を実行する。
 jv も devShell の Go でビルドする。
 
 CI と同じ確認は task で手元でも通せる。

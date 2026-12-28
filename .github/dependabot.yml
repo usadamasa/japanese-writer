@@ -22,6 +22,7 @@ updates:
 
   # devShell の Go と lint ツールの版は flake.lock の nixpkgs の rev で決まる。
   # nix の対象は flake.lock の input の更新だけで、security updates は出ない。
+  # Go を差し替える間の版は input の patch-go (usadamasa/gh-manage) で決まる。
   # flake.nix の中で fetchFromGitHub している jv の version / hash / vendorHash は対象外。
   - package-ecosystem: nix
     directory: /
