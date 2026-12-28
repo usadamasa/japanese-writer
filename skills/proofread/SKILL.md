@@ -5,7 +5,8 @@ description: >-
   読み手が止まる文・機械点検・文章規範・制作過程の漏出をチェックし、確度別に分類した修正を適用して報告する。
   修正案が一意なものは問い合わせずに反映し、論証や事実確認が要るものだけ警告に留める。
   ドメイン固有の用語・事実チェックは domain_check 引数で、書き手の文体は style_check 引数で差し込む。
-  文面を外部へ出力する直前、 .md を書き上げた直後に使う。
+  「網羅的に点検して」「警告まで出して」と頼まれたときや、domain_check・style_check・config_root を渡すときに使う。
+  .md を書き上げた直後や、文面を外部へ出力する直前のふだんの推敲には、費用の軽い polish を使う。
   日誌・議事メモや個人 OSS の README には適用しない。
 ---
 
@@ -16,14 +17,16 @@ md ドラフトの総合添削スキル。 textlint の機械点検を親で行�
 [[japanese-tech-writing]] の Phase 3 self-check の subagent 側 (網羅視点) に対応する。
 書き手の self-check との役割分担は [[japanese-tech-writing]] の Phase 3.2 にある。
 
+ふだんの推敲は [[polish]] が受け持つ。本スキルは、警告まで含めた網羅的な点検が要るときに呼ぶ。
+
 呼び出しタイミング:
 
 1. 書き手が [[japanese-tech-writing]] の Phase 3 self-check の項目 1〜5 を頭で点検する
-2. 外部へ出す文書なら、 self-check 項目 6 として本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
+2. 網羅的な点検が要る文書なら、 self-check 項目 6 で polish の代わりに本スキルを呼ぶ ([[japanese-tech-writing]] Phase 1.2 で判定した medium を渡す)
 3. 本スキルは textlint を実行し、文書に応じて proofreader subagent を dispatch して、 Tier 1/2/3 で分類された結果を return する
 4. 親 (呼び出し元) が Tier 2 を適用して報告する → ユーザーが必要なら Tier 3 を deep-dive
 
-呼び出し元は、文書を生成・投稿するスキル (wiki ページ作成、タスク起票など) と
+呼び出し元は、ユーザーの依頼、文書を生成・投稿するスキル (wiki ページ作成、タスク起票など)、
 [[japanese-tech-writing]] の Phase 3.1 項目 6 である。
 
 ## 入力
@@ -147,7 +150,7 @@ Tier 2 は問い合わせずに全件適用し、 適用した前後と Tier 3 �
 | 発火 | 自動 (完了時) | 明示的に呼ぶ |
 | 対象 | 文書全体の集計と逐語の漏出 | 読みにくい文・表記・語彙・論証・文体 (style_check)・ドメイン用語 (domain_check) |
 | 重さ | Go 単体で即座に終わる | textlint + subagent |
-| 位置づけ | 点検を一度も通さずに完了することを防ぐ最低線 | 外部へ出す前の本検査 |
+| 位置づけ | 点検を一度も通さずに完了することを防ぐ最低線 | 警告まで要る文書の網羅的な点検 |
 
 ゲートを通ったことは本スキルを済ませたことにはならない。
 

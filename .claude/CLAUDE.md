@@ -12,18 +12,20 @@ writing-feedback skill が書き込む retrospective の inbox を指す。
 
 ## 構成
 
-書くときは `japanese-tech-writing` が構成から推敲まで導き、書き上がったら `/japanese-writer:proofread` で添削する。
-Product Brief は writing-product-briefs から入り、文章は japanese-tech-writing と proofread に従う。
+書くときは `japanese-tech-writing` が構成から推敲まで導き、書き上がったら `/japanese-writer:polish` で推敲する。
+論証や漏出の警告まで要るときは `/japanese-writer:proofread` で点検する。
+Product Brief は writing-product-briefs から入り、文章は japanese-tech-writing と polish に従う。
 各部品の役割は、それぞれの SKILL.md と agent の定義にある。
 
 ```text
 ユーザー
 ├─ /japanese-writer:setup ── セットアップをしたいとき
 ├─ 書く ── japanese-tech-writing (Phase 1 構成 → 2 執筆 → 3 推敲)
-│             └─ 外部へ出す文書なら Phase 3 の最後に proofread を呼ぶ
+│             └─ 外部へ出す文書なら Phase 3 の最後に polish を呼ぶ
 ├─ Product Brief を書く・点検する ── writing-product-briefs (項目の型と点検の観点)
-│    └─ 文章は japanese-tech-writing に従い、共有する前に proofread を呼ぶ
-├─ /japanese-writer:proofread ── 添削の入口
+│    └─ 文章は japanese-tech-writing に従い、共有する前に polish を呼ぶ
+├─ /japanese-writer:polish ── ふだんの推敲の入口 (textlint と 1 回の推敲。subagent は使わない)
+├─ /japanese-writer:proofread ── 警告まで含めた網羅的な点検の入口
 │    ├─ textlint-check (機械点検と autofix)
 │    └─ proofreader (subagent、長い文書や外部へ出す文書のとき)
 │         ├─ japanese-tech-writing (規範として読む)
@@ -69,7 +71,7 @@ CI と同じ確認は task で手元でも通せる。
 | `task lint` | golangci-lint と shellcheck と govulncheck を実行する |
 | `task vulncheck` | 到達する既知の脆弱性を govulncheck で調べる。CI と週次の vulncheck workflow も同じ task で合否を決める |
 | `task validate` | `claude plugin validate --strict` と、JSON / YAML が宣言した schema での検証を実行する |
-| `task eval -- COMMAND` | proofread の効果と費用を測る。モデルを呼ぶので CI では回さない。手順と合格の条件は [evals/README.md](../evals/README.md) |
+| `task eval -- COMMAND` | polish と proofread の効果と費用を測る。モデルを呼ぶので CI では回さない。手順と合格の条件は [evals/README.md](../evals/README.md) |
 
 参考にした・翻案した skill・gist・書籍は [ACKNOWLEDGMENTS.md](../ACKNOWLEDGMENTS.md) に載せる。
 
@@ -81,7 +83,7 @@ CI と同じ確認は task で手元でも通せる。
 | ---- | ---- |
 | `area: writing-gate` | Stop hook の writing-gate (Go の CLI、phrase rule、gate-off / gate-on) |
 | `area: textlint` | textlint-check と同梱の textlint config、prh のルール |
-| `area: proofread` | proofread skill、proofreader subagent、sanitize-artifacts |
+| `area: proofread` | polish skill、proofread skill、proofreader subagent、sanitize-artifacts |
 | `area: tech-writing` | japanese-tech-writing の文章規範、writing-product-briefs |
 | `area: feedback` | writing-feedback、writing-retrospective |
 | `area: setup` | setup skill、SessionStart hook による writing-gate のビルドと data ディレクトリの準備 |

@@ -55,6 +55,17 @@ func TestJudgeTotalsBoundaries(t *testing.T) {
 	}
 }
 
+func TestJudgeTotalsWords(t *testing.T) {
+	for left, want := range map[int]bool{2: true, 3: false} {
+		tot := newTotals()
+		tot.Words, tot.OriginalWords = map[string]int{"C": left}, 10
+		vs := judgeTotals(tot)
+		if got := vs[len(vs)-1].Pass; got != want {
+			t.Errorf("原文 10 件のうち %d 件残ったとき合否 = %t, want %t", left, got, want)
+		}
+	}
+}
+
 func TestChangedLines(t *testing.T) {
 	original := "# 題\n\n一行目｡\n二行目｡\n三行目｡\n"
 	tests := []struct {
@@ -178,6 +189,7 @@ func TestFullRunAndResume(t *testing.T) {
 		"| 意味の変化 | C 0 件 (重い指摘 0 件)、A 4 件 | 届いた |",
 		"| 読みやすさ | C の勝率は A に 75%、B に 75% | 届いた |", // d1 は全勝、d2 は並び順で割れて引き分け
 		"| 費用 | C $2.00、A $0.40 | 届かない |",
+		"| 残った禁止語 | C 4 件、原文 4 件 (A 4 件、B 4 件) | 届かない |",
 		"| Tier 2: 段落分割 | 4 |",
 		"| d1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |",
 	} {
@@ -304,6 +316,26 @@ func TestPilotUsesChosenDrafts(t *testing.T) {
 	a.drafts = []string{"d9"}
 	if err := a.pilot(); err == nil || !strings.Contains(err.Error(), "d9") {
 		t.Errorf("manifest に無い id で err = %v", err)
+	}
+}
+
+func TestWordsLeftSubtractsKeepWordsPerDraft(t *testing.T) {
+	a := newTestApp(t)
+	for _, id := range []string{"d1", "d2"} {
+		for round := 1; round <= rounds; round++ {
+			// d1 は引用まで消し、d2 は 1 件残した
+			output := map[string]string{"d1": "", "d2": "本文 本文"}[id]
+			if err := writeJSON(a.revisePath(round, "C", id), record{Output: output}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	_, sum, err := a.wordsTable([]draft{{ID: "d1", KeepWords: 1}, {ID: "d2", KeepWords: 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.left["C"] != 2 {
+		t.Errorf("C に残った数 = %d, want 2", sum.left["C"])
 	}
 }
 

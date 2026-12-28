@@ -52,6 +52,8 @@ PROSE_CASES=(
   '範囲を 「窓」|半分は窓の外で起きている。|窓の外で雨が降る。'
   '範囲を 「窓」|窓の中の処理は短い。|窓の外の景色を眺める。'
   '範囲を 「窓」|直近の窓で触った commit を数える。|部屋の窓を開けて換気する。'
+  '範囲を 「窓」|10 分の窓で再試行を数える。|3 階の窓口で受け付ける。'
+  '範囲を 「窓」|窓をまたぐ失敗は別々に数える。|日付をまたぐ失敗は別々に数える。'
   '範囲を 「窓」|履歴の窓を周期より長くする。|HEAD から遡った直近 200 commit を数える。'
   '画面の部品を 「窓」|別の窓で開いたターミナルを閉じる。|別のウィンドウで開いたターミナルを閉じる。'
   '画面の部品を 「窓」|open は窓を閉じるまで戻らない。|open はアプリのウィンドウを閉じるまで戻らない。'
@@ -162,6 +164,10 @@ setup_file() {
   # 文をまたいで同じ助詞が並ぶ。文ごとに見れば重複は無い
   printf '# doc\n\n朝に起きる｡夜に寝る｡\n' >"$dir/joshi-across.md"
 
+  # 文体の混在。揃った文書はどちらの文体でも指摘しない
+  printf '# doc\n\n設定を直します。次に、ジョブを動かします。\n\n- 結果を確かめます\n' >"$dir/desumasu.md"
+  printf '# doc\n\n設定を直します。次に、ジョブを動かします。見るのは結果である。\n' >"$dir/mixed-style.md"
+
   # release train の直訳
   printf '# doc\n\nリリース列車に載せて出す。\n' >"$dir/release-train.md"
 
@@ -262,6 +268,15 @@ check_rewrite_cases() {
 
 @test "sentence-length は 120 字を超える 1 文を検出する" {
   run count_issues one-sentence.md ja-technical-writing/sentence-length
+  [ "$status" -eq 0 ]
+  [ "$output" = "1" ]
+}
+
+@test "no-mix-dearu-desumasu は、ですます体で揃った文書を指摘せず、混在を指摘する" {
+  run count_issues desumasu.md ja-technical-writing/no-mix-dearu-desumasu
+  [ "$status" -eq 0 ]
+  [ "$output" = "0" ]
+  run count_issues mixed-style.md ja-technical-writing/no-mix-dearu-desumasu
   [ "$status" -eq 0 ]
   [ "$output" = "1" ]
 }

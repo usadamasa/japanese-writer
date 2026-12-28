@@ -54,8 +54,15 @@ func countWords(result []byte) (int, error) {
 	return n, nil
 }
 
-// wordsTable は、推敲の済んだ下書きごとに、禁止語が原文と A・B・C にいくつ残ったかを並べる｡
-func (a *app) wordsTable(ds []draft) (string, error) {
+// wordsLeft は、残してよい数を引いた、直すべき禁止語の合計｡
+type wordsLeft struct {
+	original int // 測る回数だけ足す
+	left     map[string]int
+}
+
+// wordsTable は、推敲の済んだ下書きごとに、禁止語が原文と A・B・C にいくつ残ったかを並べ、直すべきものを合計する｡
+func (a *app) wordsTable(ds []draft) (string, wordsLeft, error) {
+	sum := wordsLeft{left: map[string]int{}}
 	type cellKey struct{ row, col int }
 	texts := map[cellKey]string{}
 	var rows []draft
@@ -69,7 +76,7 @@ func (a *app) wordsTable(ds []draft) (string, error) {
 					continue
 				}
 				if err != nil {
-					return "", err
+					return "", sum, err
 				}
 				texts[cellKey{len(rows), 1 + i*rounds + round - 1}] = r.Output
 				found = true
@@ -80,7 +87,7 @@ func (a *app) wordsTable(ds []draft) (string, error) {
 		}
 		original, err := os.ReadFile(a.evals("corpus", d.ID+".md"))
 		if err != nil {
-			return "", err
+			return "", sum, err
 		}
 		texts[cellKey{len(rows), 0}] = string(original)
 		rows = append(rows, d)
@@ -106,7 +113,7 @@ func (a *app) wordsTable(ds []draft) (string, error) {
 	}
 	wg.Wait()
 	if err := errors.Join(errs...); err != nil {
-		return "", err
+		return "", sum, err
 	}
 
 	var b strings.Builder
@@ -122,13 +129,20 @@ func (a *app) wordsTable(ds []draft) (string, error) {
 		for col := range 1 + len(arms)*rounds {
 			if _, ok := texts[cellKey{row, col}]; ok {
 				fmt.Fprintf(&b, " %d |", counts[cellKey{row, col}])
+				// 下書きごとに 0 で止め、引用まで消した分でほかの下書きの直し残しを打ち消さない
+				left := max(0, counts[cellKey{row, col}]-d.KeepWords)
+				if col == 0 {
+					sum.original += left * rounds
+				} else {
+					sum.left[arms[(col-1)/rounds]] += left
+				}
 			} else {
 				b.WriteString(" - |")
 			}
 		}
 		b.WriteString("\n")
 	}
-	return b.String(), nil
+	return b.String(), sum, nil
 }
 
 func (a *app) words() error {
@@ -136,7 +150,7 @@ func (a *app) words() error {
 	if err != nil {
 		return err
 	}
-	table, err := a.wordsTable(ds)
+	table, _, err := a.wordsTable(ds)
 	if err != nil {
 		return err
 	}
