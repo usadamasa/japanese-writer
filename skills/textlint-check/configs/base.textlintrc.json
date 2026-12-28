@@ -21,8 +21,8 @@
       "arabic-kanji-numbers": false,
       "no-mix-dearu-desumasu": {
         "preferInHeader": "",
-        "preferInBody": "である",
-        "preferInList": "である",
+        "preferInBody": "",
+        "preferInList": "",
         "strict": false
       },
       "ja-no-weak-phrase": false,
