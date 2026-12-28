@@ -6,4 +6,5 @@
   vPrefix = false
   # 既存の版 YYYY.MMDD.NN を引き継ぐ｡MICRO はゼロ埋めしないので、次の版は 2026.0927.0 の形になる
   calendarVersioning = YYYY.0M0D.MICRO
-  release = true
+  # Release は draft で作り、tagpr workflow の release-assets job が writing-gate のバイナリを載せてから公開する
+  release = draft
