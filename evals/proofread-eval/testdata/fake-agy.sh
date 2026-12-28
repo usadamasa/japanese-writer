@@ -24,7 +24,7 @@ if [[ "$schema" == *changes* ]]; then
   fi
 elif [[ "$prompt" == *"本文 2"* ]] || [[ "${prompt%%by-proofread*}" != *"<document_2>"* ]]; then
   # d2 ではいつも 1 番目を、d1 ではいつも proofread を選ぶ
-  reply '{"winner": "1"}'
+  reply '{"winner": "1", "reason": "r"}'
 else
-  reply '{"winner": "2"}'
+  reply '{"winner": "2", "reason": "r"}'
 fi
