@@ -9,11 +9,18 @@ tasks:
       - go build -o bin/ ./...
 
   test:
-    desc: ビルドしてから Go のテストと bats を実行する
+    desc: ビルドしてから Go のテストと prh のルールのテストと bats を実行する
     cmds:
       - task: build
       - go test -race ./...
+      - task: test:prh
       - bats tests/
+
+  test:prh:
+    desc: prh のルールが拾う文と拾わない文を、textlint を起動せずに確かめる
+    cmds:
+      # textlint-rule-prh が依存する prh とメジャーバージョンを揃える
+      - npx --yes --package prh@5 -- node --test --test-reporter=dot tests/prh-rules.test.mjs
 
   eval:
     desc: proofread の効果と費用を測る (モデルを呼ぶ｡使い方は evals/README.md)

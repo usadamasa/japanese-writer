@@ -181,6 +181,7 @@ xargs "${CLAUDE_PLUGIN_DATA}/bin/writing-gate" scan --format json < ./tmp/mdlist
 `rm ./tmp/probe.md ./tmp/probe.json ./tmp/mdlist.txt ./tmp/all.json` で probe を消す。
 
 足したルールは usadamasa/japanese-writer でコミットする。
+prh へ足したなら、拾う文と拾わない文の組を `tests/prh-rules.test.mjs` へ足して一緒にコミットする。
 textlint-check の config と writing-gate はこのリポジトリにある。
 writing-gate の `rules.json` を変えたら再ビルドが要る。埋め込みなので、ビルドしないと反映されない。
 配布した版へは、利用者の次のセッションの開始時に SessionStart hook が入力の差分を見てビルドし直す。
