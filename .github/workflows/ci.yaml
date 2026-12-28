@@ -103,6 +103,10 @@ jobs:
 
       - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1228.2
 
+      # npx と node はランナーのものを使う (devShell には node を入れていない)
+      - name: Run prh rule tests
+        run: task test:prh
+
       - name: Run bats tests
         run: bats tests/
 
