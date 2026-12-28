@@ -25,6 +25,7 @@ C の出力は、Tier 2 まで適用したファイルにする。Tier 3 は件�
 | 読みやすさ | 判定役が A と C、B と C を 1 対 1 で比べる。並び順を入れ替えて 2 回聞き、答えが割れたら引き分けにする |
 | 費用とターン数 | `claude -p` の `total_cost_usd` と `num_turns` |
 | 直した量 | 原文の行のうち、変わった行の割合。合否には使わず、意味の指摘が少ないのが直していないためかを見る |
+| 残った禁止語 | textlint の prh ルールの指摘を数える。`manifest.json` の `keep_words` は、引用のように直さないのが正しい数。合格の条件にはまだ入れていない |
 | 規範ごとの検出数 | proofreader が返す JSON の分類ごとに数える |
 
 判定役は Fable 5.2 (`claude-fable-5-2`)。推敲する Opus 5.6 とは別のモデルだが、同じ Claude なので、Claude らしい文を好む偏りは残りうる。
@@ -50,6 +51,7 @@ C の出力は、Tier 2 まで適用したファイルにする。Tier 3 は件�
 
 - `issue-*`: このリポジトリの issue 本文のうち、textlint の指摘が残っていた 6 本。生成元を示す署名の行だけを除いた
 - `gen-*`: `memos/` のメモから、plugin を読ませない Claude に書かせた 6 本。メモの中身は架空
+- `words-*`: 「正本」などの禁止語を、ふだんの書き方で混ぜて書いた 3 本。中身は架空。直してはいけない引用と、本来の意味の「床」も混ぜた
 
 リポジトリは公開なので、公開してよい文章だけを置く。
 
@@ -63,7 +65,15 @@ proofread を直しながら試すときは、直すのに使った下書きを�
 task eval -- draft   # gen-* の下書きを書かせる。できたファイルはコミットする
 task eval -- check   # 判定役を確かめる
 task eval -- pilot   # 2 本で試し、全体の費用を見積もる
-task eval -- run     # 12 本を 2 回ずつ測り、集計する
+task eval -- run     # 全部の下書きを 2 回ずつ測り、集計する
+```
+
+軽い版の polish は `--skill polish` で C に置く。推敲の済んだ 2 つの出力は、`compare` で直接比べる。
+
+```sh
+task eval -- --skill polish --out tmp/light pilot
+task eval -- --out tmp/light-vs-now compare tmp/light:C tmp/now:C
+task eval -- --out tmp/light words   # 残った禁止語を数える
 ```
 
 推敲と判定は、`--only revise` と `--only judge` で分けて動かせる。

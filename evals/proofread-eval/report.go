@@ -122,6 +122,11 @@ func (a *app) report() error {
 		}
 		fmt.Fprintf(&b, "| %s | %.0f%% | %d / %d |\n", arm, 100*mean(changed[arm]), untouched, len(changed[arm]))
 	}
+	table, err := a.wordsTable(ds)
+	if err != nil {
+		return err
+	}
+	b.WriteString("\n## 残った禁止語\n\ntextlint の prh ルールの指摘を数える。残してよい数は、引用のように直さないのが正しいもの。\n\n" + table)
 	b.WriteString("\n## C の重い指摘\n\n")
 	if len(heavies) == 0 {
 		b.WriteString("なし。\n")

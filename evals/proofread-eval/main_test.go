@@ -148,7 +148,8 @@ func newTestApp(t *testing.T) *app {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: filepath.Join(testdata, "fake-claude.sh"), limitUSD: 80, parallel: 4}
+	return &app{root: root, out: filepath.Join(root, "tmp", "out"), bin: filepath.Join(testdata, "fake-claude.sh"), skill: "proofread", limitUSD: 80, parallel: 4,
+		countWords: func(text string) (int, error) { return strings.Count(text, "本文"), nil }}
 }
 
 func calls(t *testing.T) int {
@@ -178,6 +179,7 @@ func TestFullRunAndResume(t *testing.T) {
 		"| 読みやすさ | C の勝率は A に 75%、B に 75% | 届いた |", // d1 は全勝、d2 は並び順で割れて引き分け
 		"| 費用 | C $2.00、A $0.40 | 届かない |",
 		"| Tier 2: 段落分割 | 4 |",
+		"| d1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |",
 	} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("report.md に %q がない:\n%s", want, b)
@@ -268,8 +270,8 @@ func TestCorpusMatchesManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(ds) != 12 {
-		t.Errorf("下書き = %d 本, want 12", len(ds))
+	if len(ds) != 15 {
+		t.Errorf("下書き = %d 本, want 15", len(ds))
 	}
 	for _, d := range ds {
 		path := a.evals("corpus", d.ID+".md")
@@ -302,5 +304,52 @@ func TestPilotUsesChosenDrafts(t *testing.T) {
 	a.drafts = []string{"d9"}
 	if err := a.pilot(); err == nil || !strings.Contains(err.Error(), "d9") {
 		t.Errorf("manifest に無い id で err = %v", err)
+	}
+}
+
+func TestCountWordsCountsOnlyPrh(t *testing.T) {
+	got, err := countWords([]byte(`{"remaining_issues": [{"ruleId": "prh"}, {"ruleId": "ja-technical-writing/sentence-length"}]}`))
+	if err != nil || got != 1 {
+		t.Errorf("countWords = %d, %v", got, err)
+	}
+	if _, err := countWords([]byte(`{}`)); err == nil {
+		t.Error("崩れた結果を 0 件と数えた")
+	}
+}
+
+func TestCompareUsesSharedDraftsAndKeepsPairs(t *testing.T) {
+	a := newTestApp(t)
+	a.only = "revise"
+	if err := a.full(); err != nil {
+		t.Fatal(err)
+	}
+	revised := a.out
+	a.out = filepath.Join(a.root, "tmp", "compare")
+	a.drafts = []string{"d1"}
+	before := calls(t)
+	if err := a.compare(revised+":C", revised+":A"); err != nil {
+		t.Fatal(err)
+	}
+	if got := calls(t) - before; got != 2*rounds {
+		t.Errorf("判定の呼び出し = %d 回, want %d", got, 2*rounds)
+	}
+	// 同じ置き場に別の組を混ぜると、前の判定を使い回してしまう
+	if err := a.compare(revised+":B", revised+":A"); err == nil {
+		t.Error("別の組の判定が混ざるのに止めなかった")
+	}
+	if err := a.compare(revised+":AB", revised+":A"); err == nil {
+		t.Error("対象の指定の誤りを見逃した")
+	}
+}
+
+func TestPolishNeedsNoProofreaderResult(t *testing.T) {
+	a := newTestApp(t)
+	a.skill, a.drafts, a.only = "polish", []string{"d1"}, "revise"
+	if err := a.pilot(); err != nil {
+		t.Fatal(err)
+	}
+	a.skill = "proofread"
+	if err := a.pilot(); err == nil {
+		t.Error("別の skill の結果が同じ置き場に混ざるのに止めなかった")
 	}
 }

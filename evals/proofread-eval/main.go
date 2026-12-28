@@ -31,16 +31,20 @@ type draft struct {
 	ID     string `json:"id"`
 	Medium string `json:"medium"`
 	Source string `json:"source"`
+	// KeepWords は、禁止語の指摘のうち直さないのが正しい数 (引用、直すと意味が変わるもの)｡
+	KeepWords int `json:"keep_words"`
 }
 
 type app struct {
-	root     string // リポジトリの root
-	out      string
-	bin      string
-	drafts   []string // pilot で試す下書きの id
-	only     string   // "revise" か "judge" なら、その段階だけを動かす
-	limitUSD float64
-	parallel int
+	root       string // リポジトリの root
+	out        string
+	bin        string
+	drafts     []string // pilot と compare で使う下書きの id
+	skill      string   // C が呼ぶ skill｡evals/prompts/<skill>.txt で呼ばせる
+	countWords func(text string) (int, error)
+	only       string // "revise" か "judge" なら、その段階だけを動かす
+	limitUSD   float64
+	parallel   int
 }
 
 func main() {
@@ -54,8 +58,10 @@ const usageText = `usage: proofread-eval [flags] COMMAND
   draft   メモから下書きを書かせ、evals/corpus/ へ置く (すでにあるものは書かない)
   check   判定役が当てになるかを、答えの分かっている 20 組で確かめる
   pilot   2 本を 1 回だけ推敲・判定し、全体の費用を見積もる
-  run     12 本を 2 回ずつ推敲・判定する (終わった分は飛ばす)
+  run     全部の下書きを 2 回ずつ推敲・判定する (終わった分は飛ばす)
   report  結果を集計し、report.md と読み比べ用のファイルを書く
+  words   推敲の済んだ下書きに残った禁止語を数える (モデルは呼ばない)
+  compare 左 右   推敲の済んだ 2 つの出力を直接比べる (例: compare out1:C out2:C)
 `
 
 func run(args []string) error {
@@ -68,15 +74,23 @@ func run(args []string) error {
 	out := fl.String("out", "", "結果の置き場 (既定は <root>/tmp/proofread-eval)")
 	bin := fl.String("claude", "claude", "claude CLI")
 	only := fl.String("only", "", "pilot と run を片方の段階だけ動かす (revise か judge)")
-	drafts := fl.String("drafts", "", "pilot で試す下書きの id をコンマ区切りで指定する (既定は manifest の最初と最後)")
+	skill := fl.String("skill", "proofread", "C が呼ぶ skill (proofread か polish)")
+	drafts := fl.String("drafts", "", "pilot と compare で使う下書きの id をコンマ区切りで指定する (既定は manifest の最初と最後)")
 	limit := fl.Float64("limit", 80, "費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
 	parallel := fl.Int("parallel", 3, "同時に動かす数")
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
-	if fl.NArg() != 1 {
+	wantArgs := 1
+	if fl.Arg(0) == "compare" {
+		wantArgs = 3
+	}
+	if fl.NArg() != wantArgs {
 		fl.Usage()
-		return errors.New("COMMAND を 1 つ指定してください")
+		return errors.New("COMMAND を 1 つ指定してください (compare は比べる 2 つも)")
+	}
+	if !slices.Contains([]string{"proofread", "polish"}, *skill) {
+		return fmt.Errorf("--skill は proofread か polish です: %s", *skill)
 	}
 	if *parallel < 1 {
 		return errors.New("--parallel は 1 以上にしてください")
@@ -88,7 +102,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	a := &app{root: abs, out: *out, bin: *bin, only: *only, limitUSD: *limit, parallel: *parallel}
+	a := &app{root: abs, out: *out, bin: *bin, only: *only, skill: *skill, limitUSD: *limit, parallel: *parallel}
 	if a.out == "" {
 		a.out = filepath.Join(abs, "tmp", "proofread-eval")
 	} else if a.out, err = filepath.Abs(a.out); err != nil {
@@ -96,11 +110,13 @@ func run(args []string) error {
 	}
 
 	if *drafts != "" {
-		if fl.Arg(0) != "pilot" {
-			return errors.New("--drafts は pilot でだけ使えます")
+		if fl.Arg(0) != "pilot" && fl.Arg(0) != "compare" {
+			return errors.New("--drafts は pilot と compare でだけ使えます")
 		}
 		a.drafts = strings.Split(*drafts, ",")
 	}
+
+	a.countWords = a.lintWords
 
 	switch fl.Arg(0) {
 	case "draft":
@@ -113,6 +129,10 @@ func run(args []string) error {
 		return a.full()
 	case "report":
 		return a.report()
+	case "words":
+		return a.words()
+	case "compare":
+		return a.compare(fl.Arg(1), fl.Arg(2))
 	default:
 		fl.Usage()
 		return fmt.Errorf("不明なコマンド: %s", fl.Arg(0))
@@ -377,7 +397,7 @@ func (a *app) reviseJob(round int, arm string, d draft) job {
 			if err := checkPlugins(rep.Plugins, arm, a.root); err != nil {
 				return record{}, rep, err
 			}
-			if arm == "C" && rep.Findings == nil {
+			if arm == "C" && a.skill == "proofread" && rep.Findings == nil {
 				return record{}, rep, errors.New("proofreader の結果が見つかりません (dispatch されなかったか、JSON が崩れています)")
 			}
 			revised, err := os.ReadFile(file)
@@ -396,7 +416,7 @@ func (a *app) revisePrompt(arm, file, medium string) (string, error) {
 	}
 	name := "brief.txt"
 	if arm == "C" {
-		name = "proofread.txt"
+		name = a.skill + ".txt"
 	}
 	extra, err := a.prompt(name, "{{FILE}}", file, "{{MEDIUM}}", medium)
 	return p + extra, err
@@ -631,7 +651,25 @@ func (a *app) ready() ([]draft, error) {
 	if err := a.checkTextlint(); err != nil {
 		return nil, err
 	}
+	if err := pinText(filepath.Join(a.out, "skill.txt"), a.skill+"\n"); err != nil {
+		return nil, err
+	}
 	return ds, a.pinCommit()
+}
+
+// pinText は、違うものを測った結果が 1 つの置き場に混ざらないよう、最初に記録した内容と照合する｡
+func pinText(path, text string) error {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return writeFile(path, []byte(text))
+	}
+	if err != nil {
+		return err
+	}
+	if string(b) != text {
+		return fmt.Errorf("この置き場では別のものを測っています (%s)｡--out で別の置き場を指定してください:\n%s", path, b)
+	}
+	return nil
 }
 
 // measuredPaths は推敲と判定の結果を左右するもの｡測定のスクリプトや README を直しても測り直しにはしない｡

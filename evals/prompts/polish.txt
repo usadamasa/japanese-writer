@@ -1,0 +1,2 @@
+`japanese-writer:polish` skill を呼び出し、その手順で推敲してください。
+file_path は {{FILE}} です。
