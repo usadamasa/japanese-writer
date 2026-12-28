@@ -39,12 +39,8 @@ textlint が拾えないものだけを見る。語彙・表記の点検は `pro
 
 ### 漏出フレーズ
 
-| ルール ID | 検出するもの | 既定の severity |
-|----|----|----|
-| `process-leak` | 制作過程の痕跡 | error |
-| `pink-elephant` | 却下・削除した案の痕跡 | error |
-| `inline-enumeration` | 括弧内の「A / B / C」や読点で 4 つ以上並べた列挙、「A + B + C」で構成要素を並べた説明文 | warn |
-
+制作過程の痕跡や却下した案の痕跡のような、置換先を持たない語・句を拾う。
+ルールの一覧、何が問題か、どう直すか、severity は、[`rules.json`](internal/rules/rules.json) の `phrase_rules` にある。
 判定の範囲と設定のキーは [`docs/rules/phrase-rules.md`](docs/rules/phrase-rules.md) にある。
 
 ### Markdown の表示
