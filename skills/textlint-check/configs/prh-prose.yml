@@ -15,31 +15,31 @@ rules:
 
   - expected: 読者
     pattern: あなた
-    prh: 'japanese-tech-writing Phase 2.4: 読者は役割名 (読者・開発者・設計者等) で呼ぶ｡ 「あなた」を語だけ差し替えず、主語の立て方から書き直す｡'
+    prh: '読者は役割名 (読者・開発者・設計者等) で呼ぶ｡ 「あなた」を語だけ差し替えず、主語の立て方から書き直す｡'
 
   - expected: 例えば
     pattern: /\be\.g\.\s?/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 e.g. は和訳する｡例示の位置も含めて文を組み直す｡'
+    prh: '英文略号 e.g. は和訳する｡例示の位置も含めて文を組み直す｡'
 
   - expected: すなわち
     pattern: /\bi\.e\.\s?/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 i.e. は和訳する｡ 「つまり」 でも可｡'
+    prh: '英文略号 i.e. は和訳する｡ 「つまり」 でも可｡'
 
   - expected: など
     pattern: /\betc\.(?!js|json|html|css|cjs|mjs|md|sh|py|ts|tsx|go|rs|toml|yaml|yml)/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 etc. は和訳する｡ 「等」 でも可｡ (ファイル拡張子 .etcXXX は除外)'
+    prh: '英文略号 etc. は和訳する｡ 「等」 でも可｡ (ファイル拡張子 .etcXXX は除外)'
 
   - expected: '注: '
     pattern: /\bN\.B\.\s?/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 N.B. は和訳する｡'
+    prh: '英文略号 N.B. は和訳する｡'
 
   - expected: '参照: '
     pattern: /\bcf\.\s?/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 cf. は和訳する｡'
+    prh: '英文略号 cf. は和訳する｡'
 
   - expected: '対'
     pattern: /\bvs\.\s?/
-    prh: 'japanese-tech-writing Phase 2.9: 英文略号 vs. は「対」「との比較」 に｡'
+    prh: '英文略号 vs. は「対」「との比較」 に｡'
 
   - expected: 行き先を示すテキスト
     pattern: /\[こちら\]\(/
@@ -65,11 +65,11 @@ rules:
 
   - expected: X が重要である (評価を述語へ移す)
     pattern: /(重要|大事|大切|肝心)なのは/
-    prh: 'japanese-tech-writing Phase 2.11: 「重要なのは〜」 で主張を予告しない｡削っても主張が変わらないなら削る｡評価そのものを担っているなら述語へ移す (「X が重要である」)｡語を差し替えず文ごと直す｡'
+    prh: 'japanese-tech-writing Phase 2.12.2: 「重要なのは〜」 で主張を予告しない｡削っても主張が変わらないなら削る｡評価そのものを担っているなら述語へ移す (「X が重要である」)｡語を差し替えず文ごと直す｡'
 
   - expected: 避ける対象と、その理由
     pattern: /避けたいのは/
-    prh: 'japanese-tech-writing Phase 2.11: 「避けたいのは〜」 で主張を予告しない｡避ける対象を主語に立て、避ける理由を述語に書く｡語を差し替えず文ごと直す｡'
+    prh: 'japanese-tech-writing Phase 2.12.2: 「避けたいのは〜」 で主張を予告しない｡避ける対象を主語に立て、避ける理由を述語に書く｡語を差し替えず文ごと直す｡'
 
   - expected: である (強調を外して言い切る)
     pattern: /に(他|ほか)なら(ない|ず|ぬ)|に(他|ほか)なりません/

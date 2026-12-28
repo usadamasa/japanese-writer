@@ -142,8 +142,6 @@ medium から、 どの統合 skill を適用するか決める。 詳細は
 
 medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
 
-`japanese-tech-writing` は Phase 1 (構成検討) / Phase 2 (執筆) / Phase 3 (推敲) の三段構成。 proofreader は Phase 3 self-check の subagent 側 (網羅視点) に対応する。 書き手の self-check との役割分担は同 skill の Phase 3.2 にある。
-
 検出対象:
 
 - Phase 1 違反:
@@ -166,17 +164,16 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
   - 論証の厳密さ (Phase 2.3): 因果の機構未説明、 譲歩の宙吊り → Tier 3
   - 述語の選び方 (Phase 2.3): 欠陥を長所とも読める否定の述語で書く、目的を断片や成り立たせたい事柄の決まらない述語で書く
     → Tier 2
-  - 視点と語り (Phase 2.4): 「あなた」使用 → Tier 2 (役割名に置換)、 受動態多用 → Tier 3
+  - 視点と語り (Phase 2.4): 受動態多用 → Tier 3
   - 一文の長さ (Phase 2.5): 100 字超 / 読点 3 個以上 → Tier 2 (textlint preset でも検出)
-  - 数字・日付の表記 (Phase 2.7): 全角アラビア、 「午前10時」、 全角チルダ `～` (U+FF5E) → Tier 1 (一意に修正可能)
+  - 数字・日付の表記 (Phase 2.7): 「午前10時」 → Tier 1 (一意に修正可能)
   - 箇条書きの lead-in コロン (Phase 2.8) → Tier 2
-  - 英文略号 (Phase 2.9): `e.g.` `i.e.` `etc.` 等 → Tier 1 (和訳が一意)
   - リンクテキスト (Phase 2.10): 「こちら」「click here」「詳細」 → Tier 1/2
-  - 演出抑制 (Phase 2.11): 強調の太字、 感嘆符、 ALL CAPS、 FAQ 形式 → Tier 2
+  - 演出抑制 (Phase 2.11): 強調の太字 → Tier 2
     - 太字を外す案は、`**` を表示させるために隣へ置いた半角スペースも一緒に消す
     - 手順書で、見落とすと事故やデータの破損につながる操作の注意に付いた太字 → Tier 3。外すと注意が目に留まりにくくなるため、
       残すかは書き手が決める
-  - LLM っぽい表現 (Phase 2.12): 予告と総括、 正面から系、 空虚な形容 → Tier 2/3
+  - LLM っぽい表現 (Phase 2.12): 予告と総括、 中身の無い形容と動詞 → Tier 2/3
   - 動作の主体の取り違え (Phase 2.4)、表や箇条書きに性質の違う項目が混ざる・並び順が揃わない (Phase 2.8)、
     他の文書への言及がリンクになっていない (Phase 2.10)、他の文書から書き写した内容 (Phase 2.13) → Tier 3
   - 設計文書の骨格 (`references/design-doc-scaffolding.md` の 5〜7 節): 決定の状態と記述の不一致、
@@ -294,11 +291,8 @@ category から対応する skill を `Skill` で読み込み:
 ## 出典
 
 - nanaism の yomiyasu v3.0.0 <https://github.com/nanaism/yomiyasu/releases/tag/v3.0.0> (MIT)
-  - 上から読んで読み手が止まる所を書き出してから直すことと、読みやすくなったと言えない案を採らないことを、Step 1 の通読と
-    Step 4 の `reader_gain` へ翻案した。yomiyasu はこの 2 つを、いもす研の記事
-    <https://imoz.jp/scraps/202610_humanizer.html> の進め方から取り入れている。
+  - 読み手が止まる所を書き出してから直すことと、読みやすくなったと言えない案を採らないことを、Step 1 の通読と
+    Step 4 の `reader_gain` へ翻案した。この 2 つの元は、いもす研の記事 <https://imoz.jp/scraps/202610_humanizer.html> になる。
 - helpfeel/cosense-cli の「既存のページを書き直す時の心得」
   <https://github.com/helpfeel/cosense-cli/blob/main/skills/cosense/rewrite-page.md>
   - 心得 1 (事実の説明と誰かの発言を見分ける) と心得 2 (誰かの発言は書き換えない) を、Step 4 の「他人の発言の行」へ翻案した。
-  - 心得 3 (追記せず記述そのものを書き直す) は sanitize-artifacts の「本文を直さない追記」が既に受け持つ。
-    心得 4 (事実の説明には署名しない) と、lineId や permalink のような Cosense 固有の事情は採っていない。
