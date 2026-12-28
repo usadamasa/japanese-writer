@@ -1,5 +1,14 @@
 # Changelog
 
+## [2026.1228.4](https://github.com/usadamasa/japanese-writer/compare/2026.1228.3...2026.1228.4) - 2026-12-28
+
+### Features
+- ci: main への push でも CI を動かす by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/263
+### Bug Fixes
+- fix(proofread): proofreader が見つけた誤字と表記を、直して報告する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/266
+### Refactoring
+- refactor(proofread): 規範と Tier の対応を 1 つの表に集める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/265
+
 ## [2026.1228.3](https://github.com/usadamasa/japanese-writer/compare/2026.1228.2...2026.1228.3) - 2026-12-28
 
 ### Features
