@@ -127,3 +127,43 @@ func median(xs []int) float64 {
 	}
 	return float64(s[mid-1]+s[mid]) / 2
 }
+
+// changedLines は、句読点の字種を揃えたうえで、推敲で書き換わるか消えるかした原文の行の割合を返す｡空行は数えない｡
+// 意味の指摘が 0 件でも、直していないだけのことがあるので並べて見る｡
+func changedLines(original, revised string) float64 {
+	lines := func(s string) []string {
+		var out []string
+		for line := range strings.Lines(normalize(s)) {
+			if line = strings.TrimSpace(line); line != "" {
+				out = append(out, line)
+			}
+		}
+		return out
+	}
+	a, b := lines(original), lines(revised)
+	if len(a) == 0 {
+		return 0
+	}
+	// 最長共通部分列の長さ｡残った行をこれで数える
+	prev := make([]int, len(b)+1)
+	for _, x := range a {
+		cur := make([]int, len(b)+1)
+		for j, y := range b {
+			if x == y {
+				cur[j+1] = prev[j] + 1
+			} else {
+				cur[j+1] = max(prev[j+1], cur[j])
+			}
+		}
+		prev = cur
+	}
+	return float64(len(a)-prev[len(b)]) / float64(len(a))
+}
+
+func mean(xs []float64) float64 {
+	var sum float64
+	for _, x := range xs {
+		sum += x
+	}
+	return sum / float64(max(1, len(xs)))
+}
