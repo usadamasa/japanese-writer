@@ -18,6 +18,7 @@ Edit の失敗は F4 と同じ扱いにする (以降を止めず、 その ID �
   [2-1] line {line} {category}
         前: {current}
         後: {suggestion}
+        理由: {reader_gain} (あれば)
   ...
 
 [Tier 2 未適用: {件数} 件] (あれば)
