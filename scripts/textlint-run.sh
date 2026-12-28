@@ -17,6 +17,9 @@ set -euo pipefail
 # fix 用 config は --fix-config で渡す。省略時は --config と同じディレクトリの
 # fix.textlintrc.json を使い、それも無ければ --config を両方の pass に使う。
 #
+# --config と同じディレクトリに rules/ があれば、中の自作ルールを lint pass に足す。
+# textlint は --rulesdir のルールを config の記述によらず有効にするので、fix pass には渡さない。
+#
 # ルールパッケージは npx へ明示的に渡す。対象リポジトリの node_modules に依存しないため、
 # textlint を導入していないリポジトリの .md も同じルールで点検できる。
 
@@ -110,6 +113,10 @@ else
   [ -f "$FIX_CONFIG" ] || FIX_CONFIG="$CONFIG"
 fi
 
+RULES_DIR="$(dirname "$CONFIG")/rules"
+lint_args=()
+[ ! -d "$RULES_DIR" ] || lint_args+=(--rulesdir "$RULES_DIR")
+
 require_abs "--output" "$OUTPUT"
 output_dir=$(dirname "$OUTPUT")
 [ -d "$output_dir" ] || die "出力先ディレクトリがありません: $output_dir"
@@ -161,7 +168,8 @@ run_pass() {
 }
 
 run_pass fix "$WORK_DIR/fix.json" "$FIX_CONFIG" --fix
-run_pass lint "$WORK_DIR/lint.json" "$CONFIG"
+# 空の配列の展開は、macOS の bash 3.2 では set -u に掛かる
+run_pass lint "$WORK_DIR/lint.json" "$CONFIG" ${lint_args[@]+"${lint_args[@]}"}
 
 jq -n \
   --slurpfile fix "$WORK_DIR/fix.json" \

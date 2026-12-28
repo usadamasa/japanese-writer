@@ -71,7 +71,7 @@ inbox は端末の外へ出ないので、一般化は棚卸しのときに行�
 | 置き場 | パス | 例 |
 |----|----|----|
 | `prh-notation.yml` | `skills/textlint-check/configs/` | 全角アラビア数字、全角チルダ |
-| `prh-prose.yml` | 同上 | 英文略号、「あなた」、空虚なリンクテキスト |
+| `prh-prose.yml` | 同上 | 英文略号、「あなた」 |
 | writing-gate のルール | `writing-gate/internal/rules/rules.json` | 制作過程の痕跡、却下案の痕跡、語尾の連続の閾値 |
 
 パスは usadamasa/japanese-writer のリポジトリからの相対パスになる。

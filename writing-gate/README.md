@@ -121,6 +121,7 @@ prh に載せられないため、ここが分担の線になる。
 |----|----|----|
 | textlint-check skill の `configs/prh-notation.yml` | 表記ゆれ。autofix する | textlint (fix pass) |
 | textlint-check skill の `configs/prh-prose.yml` | 語・句レベルの NG 表現。検出のみ | textlint (lint pass) |
+| textlint-check skill の `configs/rules/` | リンクの中の文字など、markdown の構造を見ないと決まらない NG 表現。検出のみ | textlint (lint pass) |
 | writing-gate の `internal/rules/rules.json` | 置換先を持たない漏出フレーズと集計の閾値 | Stop hook |
 
 ルールの追加は `writing-feedback` skill が行う。追加先の判定も同 skill が持つ。

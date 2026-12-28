@@ -11,7 +11,7 @@ version: 1
 
 rules:
 
-  # ==== 読者の呼び方・英文略号・リンクテキスト ====
+  # ==== 読者の呼び方・英文略号 ====
 
   - expected: 読者
     pattern: あなた
@@ -40,18 +40,6 @@ rules:
   - expected: '対'
     pattern: /\bvs\.\s?/
     prh: '英文略号 vs. は「対」「との比較」 に｡'
-
-  - expected: 行き先を示すテキスト
-    pattern: /\[こちら\]\(/
-    prh: 'japanese-tech-writing Phase 2.10: リンクテキスト「こちら」 は行き先を示す句に置き換える｡'
-
-  - expected: 行き先を示すテキスト
-    pattern: /\[click here\]\(/
-    prh: 'japanese-tech-writing Phase 2.10: リンクテキスト「click here」 は行き先を示す句に置き換える｡'
-
-  - expected: 行き先を示すテキスト
-    pattern: /\[詳細\]\(/
-    prh: 'japanese-tech-writing Phase 2.10: リンクテキスト「詳細」 は行き先を示す句に置き換える｡'
 
   # ==== 前置き・強調・定型の結び: 情報を足さない ====
 

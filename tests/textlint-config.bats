@@ -37,6 +37,16 @@ setup_file() {
   # shellcheck disable=SC2016 # バッククォートは inline code の fixture で、展開させない
   printf '# 確かめる箇所の一覧\n\nこの変更で前提が壊れる。\n\n次に `前提が壊れる` を読む。\n' >"$dir/prh-prose.md"
 
+  # リンクテキスト。1 つ目は拾う書き方だけ、2 つ目は拾わない書き方だけを並べる
+  printf '%s\n' '# doc' '' \
+    '手順は[こちら](https://example.com/a)を読む。' '' \
+    '設定は[**詳細**][ref]を読む。' '' \
+    '導入は[Click here](https://example.com/b)を読む。' '' \
+    '[ref]: https://example.com/c' >"$dir/vague-link.md"
+  printf '%s\n' '# 詳細' '' \
+    '手順は[設定の詳細](https://example.com/a)を読む。こちらも確かめる。' '' \
+    '> 手順は[こちら](https://example.com/b)を読む。' >"$dir/clear-link.md"
+
   "$REPO_ROOT/scripts/textlint-run.sh" \
     --config "$REPO_ROOT/skills/textlint-check/configs/base.textlintrc.json" \
     --output "$RESULT" \
@@ -106,4 +116,13 @@ count_prh() {
   [ "$output" = "1" ]
   run grep -cF 'この変更で前提が壊れる。' "$FIXTURES/prh-prose.md"
   [ "$output" = "1" ]
+}
+
+@test "vague-link-text は行き先の分からないリンクテキストだけを指摘する" {
+  run jq -r '[.remaining_issues[] | select((.filePath | endswith("/vague-link.md")) and .ruleId == "vague-link-text") | .line] | join(" ")' "$RESULT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "3 5 7" ]
+  run count_issues clear-link.md vague-link-text
+  [ "$status" -eq 0 ]
+  [ "$output" = "0" ]
 }

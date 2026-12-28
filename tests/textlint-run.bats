@@ -241,3 +241,25 @@ MOCK
   [ "$status" -ne 0 ]
   [ ! -f "$WORKDIR/config.log" ]
 }
+
+@test "config の隣の rules/ は lint pass にだけ渡し、無ければどちらにも渡さない" {
+  cat >"$WORKDIR/bin/npx" <<MOCK
+#!/bin/bash
+printf '%s\n' "\$*" >> "$WORKDIR/args.log"
+printf '%s\n' '[{"filePath":"/x/doc.md","messages":[]}]'
+MOCK
+  chmod +x "$WORKDIR/bin/npx"
+
+  run "$SCRIPT_PATH" --config "$CONFIG" --output "$OUTPUT" "$TARGET"
+  [ "$status" -eq 0 ]
+  run ! grep -qF -- '--rulesdir' "$WORKDIR/args.log"
+
+  mkdir "$WORKDIR/rules"
+  : >"$WORKDIR/args.log"
+  run "$SCRIPT_PATH" --config "$CONFIG" --output "$OUTPUT" "$TARGET"
+  [ "$status" -eq 0 ]
+  run grep -F -- "--rulesdir $WORKDIR/rules" "$WORKDIR/args.log"
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 1 ]
+  [[ "${lines[0]}" != *"--fix"* ]]
+}
