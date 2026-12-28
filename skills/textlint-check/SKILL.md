@@ -164,10 +164,14 @@ stdout のサマリから件数を読み、`lint_result_path` とあわせて返
 | `configs/fix.textlintrc.json` | autofix pass の config。表記ゆれのルールと `prh-notation.yml` だけ |
 | `configs/prh-notation.yml` | 表記ゆれ ([[japanese-tech-writing]] Phase 2.7)。autofix する |
 | `configs/prh-prose.yml` | 語・句レベルの NG 表現。検出のみ |
+| `configs/rules/` | markdown の構造を見る自作の textlint ルール (行き先の分からないリンクテキスト)。検出のみ |
 
 `base.textlintrc.json` の prh `rulePaths` は同じディレクトリの 2 つの yml を指す。
 テンプレートをリポジトリへ持ち出すときは、prh ルールセットも一緒に置くか、`rulePaths` を
 実体への相対パスへ書き換える。
+
+`textlint-run.sh` は、lint config の隣に `rules/` があれば lint pass へ `--rulesdir` で渡す。
+この中のルールは config に書かなくても有効になる。自作のルールも使うなら、`rules/` ごと持ち出す。
 
 `no-ai-list-formatting` は `disableBoldListItems: true` で太字リストアイテムの検査だけを切って
 ある。このルールはリストアイテムの「強調 + コロン」(`- **用語**: 説明`) を機械的な印象として

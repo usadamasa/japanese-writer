@@ -17,7 +17,7 @@ proofreader subagent は検出した修正候補を必ず以下の 3 Tier のい
 | textlint auto-fix 可能 rule | 二重否定の除去、 冗長表現 (lint 結果の `applied_fixes` に入っているもの)、 長音記号統一 |
 | タイポ・表記揺れ | 全角英数 → 半角、 半角句読点 → 全角 |
 | 数字・日付表記の半角化 (japanese-tech-writing Phase 2.7) | 全角アラビア → 半角 / 「午前10時」 → 「10:00」 / 全角チルダ `～` → 波ダッシュ `〜` |
-| リンクテキスト「こちら」「click here」検出 (japanese-tech-writing Phase 2.10) | grep ベース検出 → 提案差し替え (1 候補に絞れるなら Tier 1、複数候補なら Tier 2) |
+| リンクテキスト「こちら」「詳細」「click here」検出 (japanese-tech-writing Phase 2.10) | textlint の `vague-link-text` が検出 → 提案差し替え (1 候補に絞れるなら Tier 1、複数候補なら Tier 2) |
 
 動作: textlint 由来のものは親が Step 0 で適用済み。 それ以外 (domain_check 由来の確定置換など) を
 subagent が `Edit` ツールで適用する。 親には件数と適用箇所の行番号を return する。
