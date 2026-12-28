@@ -69,6 +69,7 @@ CI と同じ確認は task で手元でも通せる。
 | `task lint` | golangci-lint と shellcheck と govulncheck を実行する |
 | `task vulncheck` | 到達する既知の脆弱性を govulncheck で調べる。CI と週次の vulncheck workflow も同じ task で合否を決める |
 | `task validate` | `claude plugin validate --strict` と、JSON / YAML が宣言した schema での検証を実行する |
+| `task eval -- COMMAND` | proofread の効果と費用を測る。モデルを呼ぶので CI では回さない。手順と合格の条件は [evals/README.md](../evals/README.md) |
 
 参考にした・翻案した skill・gist・書籍は [ACKNOWLEDGMENTS.md](../ACKNOWLEDGMENTS.md) に載せる。
 

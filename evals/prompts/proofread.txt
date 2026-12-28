@@ -1,0 +1,3 @@
+`japanese-writer:proofread` skill を呼び出し、その手順で推敲してください。
+file_path は {{FILE}}、medium は {{MEDIUM}} です。domain_check と style_check は指定しません。
+proofreader subagent を必ず dispatch し、Tier 2 の適用まで済ませてください。
