@@ -207,7 +207,14 @@ autofix が先に全角へ揃えるため、lint pass は文ごとに数える�
   `references/slop-catalog.md` から一部を採り入れた。検出する表現の選び方と、喩えの形を作る語を伴うものだけを
   拾う絞り方は原典に従う。パターンは全角・半角どちらの句読点も受ける形と、である体に合わせて書き直し、指摘の文面は検出語の置換ではなく
   文ごとの書き直しを求める形にした。原典の語彙リスト・減点スコア・太字と箇条書きの比率は採っていない。
+  英語の術語の直訳語 (枝・版・罫・台本・根因・背景実行・基準線・飛行中・偽緑・PR の題) は、v3.0.0 の
+  calque の型 4・5 から選んだ。同じ文に git や CSS の語があるときだけ拾う絞り方も原典に従う。
+  型 4・5 のうち段・門・印・頭・生成器・検査器・時間窓は採っていない。
   - Copyright (c) 2026 nanaism。MIT License <https://github.com/nanaism/yomiyasu/blob/main/LICENSE>
+- 直訳語のルールの語は、heguro の gist「Claude の日本語の直訳語と yomiyasu」
+  <https://gist.github.com/heguro/8fa8e1d2658f514ecb61015f2c53fce7> の案 1 が挙げた語を、yomiyasu を経て採り入れた。
+  語の選び方だけを参考にし、本文は転記していない。
+  - ライセンスの表記なし
 - `configs/prh-prose.yml` の語彙ルールの一部は、p1ass の
   textlint-rule-preset-ai-words-ja <https://github.com/p1ass/textlint-rule-preset-ai-words-ja> の
   内蔵辞書 (v1.2.1) を候補リストとして選んだ。比喩の用法だけを拾うために語の前後を絞る方針は原典に従う。
