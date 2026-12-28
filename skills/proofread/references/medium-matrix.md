@@ -7,7 +7,7 @@
 | `docs` | ✓ | ✓ | ✓ | ✗ | ✓ |
 | `short-draft` | ✓ | ✓ | ✗ <sup>2</sup> | ✗ | ✓ <sup>3</sup> |
 
-通読は、読み手が止まる文を探して直す観点で、手順は `agents/proofreader.md` の Step 1 にある。文を単位に見るので、
+通読は、本文を 1 文ずつ推敲して読み手が止まる文を直す観点で、手順は `agents/proofreader.md` の Step 1 にある。文を単位に見るので、
 構造の規範を緩める `note` と、文章規範を読み込まない `short-draft` でも行い、Tier 2 も出す。
 
 `style_check` 列は `proofread` の `style_check` 引数で文体 skill が差し込まれたときだけ適用する。未指定なら
