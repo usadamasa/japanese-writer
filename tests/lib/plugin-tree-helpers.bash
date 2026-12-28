@@ -27,9 +27,12 @@ PLUGIN_TREE_COMMANDS=(
   mktemp
   mv
   rm
+  sha256sum
+  shasum
   sort
   touch
   tr
+  uname
   wc
   xargs
 )
@@ -99,7 +102,56 @@ cat "$WORKDIR/go-fail-msg" >&2
 exit 1
 EOF
 
+  # `curl ... --output DEST URL` を受け、URL を curl.log に記録して $WORKDIR/curl-body を DEST へ写す。
+  # $WORKDIR/curl-fail があれば、その中身を stderr へ出して失敗する
+  cat >"$SHARED_TMPL/curl" <<'EOF'
+#!/bin/bash
+dest=""; url=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --output) dest="$2"; shift 2 ;;
+    --proto | --proto-redir | --connect-timeout | --max-time) shift 2 ;;
+    -*) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+echo "$url" >>"$WORKDIR/curl.log"
+if [ -f "$WORKDIR/curl-fail" ]; then
+  cat "$WORKDIR/curl-fail" >&2
+  exit 22
+fi
+cat "$WORKDIR/curl-body" >"$dest"
+EOF
+
   chmod +x "$SHARED_TMPL"/*
+}
+
+# mock_release [BODY] -> plugin の版の Release に BODY (既定は errors=1 を返す偽の writing-gate) が載っている状態を作る。
+# plugin.json と、BODY の sha256 を全 platform の名前で並べた release-binaries.sha256 を plugin root に置き、curl の mock を置く
+mock_release() {
+  local -r body="${1:-$SHARED_TMPL/fake-gate-1}"
+  local sum platform
+  mkdir -p "$ROOT/.claude-plugin"
+  printf '{"version":"2026.0102.3"}\n' >"$ROOT/.claude-plugin/plugin.json"
+  cp "$body" "$WORKDIR/curl-body"
+  if command -v sha256sum >/dev/null; then
+    sum=$(sha256sum "$body")
+  else
+    sum=$(shasum -a 256 "$body")
+  fi
+  for platform in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+    printf '%s  writing-gate-%s\n' "${sum%% *}" "$platform"
+  done >"$ROOT/release-binaries.sha256"
+  ln -f "$SHARED_TMPL/curl" "$MOCK_PATH/curl"
+}
+
+# curl_calls -> curl が呼ばれた回数
+curl_calls() {
+  if [ -f "$WORKDIR/curl.log" ]; then
+    wc -l <"$WORKDIR/curl.log" | tr -d ' '
+  else
+    printf '0\n'
+  fi
 }
 
 # setup_plugin_tree -> WORKDIR / ROOT / DATA / HOME / MOCK_PATH を用意して export する。

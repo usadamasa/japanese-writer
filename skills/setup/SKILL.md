@@ -11,8 +11,11 @@ description: >-
 plugin の準備が済んでいるかを点検し、欠けがあれば準備し直す。
 実体は `scripts/setup.sh` で、本 skill はそれを実行して結果を利用者へ返す。
 
-writing-gate のビルドは、普段は SessionStart hook が plugin の data ディレクトリ
+writing-gate の用意は、普段は SessionStart hook が plugin の data ディレクトリ
 (`${CLAUDE_PLUGIN_DATA}`) へ自動で行う。install と update の後に本 skill を呼ぶ必要はない。
+hook は plugin の版の Release からビルド済みのバイナリを取り、plugin と一緒に配る sha256 と合えば使う。
+取れないときと合わないときは go でビルドする。出力の `Release から writing-gate を取れませんでした` と
+`sha256 が release-binaries.sha256 と合いません` は、その後に go のビルドへ切り替えた知らせで、失敗ではない。
 
 ## Step 1: 点検し、欠けがあれば準備し直す
 

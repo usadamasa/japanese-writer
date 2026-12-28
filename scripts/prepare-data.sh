@@ -4,7 +4,9 @@ set -euo pipefail
 # plugin の data ディレクトリ (${CLAUDE_PLUGIN_DATA}) に、hook と skill が使うものを用意する。
 #
 #   1. textlint-run.sh を data の bin/ へ複製する
-#   2. writing-gate を一時ディレクトリへビルドし、検証してから data の bin/ へ置く
+#   2. writing-gate を一時ディレクトリへ用意し、検証してから data の bin/ へ置く。
+#      plugin の版の Release にビルド済みのバイナリがあり、plugin と一緒に配る release-binaries.sha256 と
+#      sha256 が合えば、それを使う。取れない・合わないときは go でビルドする
 #
 # textlint-run.sh を plugin の bin/ に置かないのは、claude.ai が bin/ にファイルを持つ plugin を
 # 受け付けないため。skill は data の bin/ の固定パスで呼び、sandbox の excludedCommands にもそのパスで載せる。
@@ -179,27 +181,103 @@ if [ "$IF_STALE" = true ] && [ -x "$GATE" ] && [ -f "$STAMP" ] && [ "$(cat "$STA
   exit 0
 fi
 
-command -v go >/dev/null || die "go が見つかりません (writing-gate のビルドに使います)"
 command -v jq >/dev/null || die "jq が見つかりません (writing-gate の検証に使います)"
 
 mkdir -p "$BIN_DIR" "$DATA/tmp" || die "ディレクトリを作成できません: $DATA"
 WORK_DIR=$(mktemp -d "$DATA/tmp/build-XXXXXX") || die "一時ディレクトリを作成できません: $DATA/tmp"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-# 起動したリポジトリの devShell が付けた GOTOOLCHAIN=local は、そのリポジトリの方針なので受け継がない。
-# PATH の go が go.mod より古ければ go が toolchain を取りに行く。hook は sandbox の外で動くので取得できる。
-# 置き場は sandbox から書けないので、建て直しは利用者が `!` を前置して setup.sh を実行する。
-say "writing-gate をビルドします: $GATE"
-if ! GOTOOLCHAIN=auto go build -C "$ROOT" -o "$WORK_DIR/" ./...; then
-  printf 'prepare-data: go build に失敗しました｡原因は上の go の出力にあります (toolchain を取れなかったなど)\n' >&2
-  printf 'prepare-data: 原因を取り除いたら、セッションを開き直さずに次のコマンドを Claude Code のプロンプトで実行すると建て直せます:\n' >&2
-  printf '  ! CLAUDE_PLUGIN_DATA="%s" "%s"\n' "$DATA" "$ROOT/scripts/setup.sh" >&2
-  exit 1
+# release_platform -> Release のバイナリの名前に付く <GOOS>-<GOARCH> を返す。配っていない組み合わせなら 1 を返す
+release_platform() {
+  local os arch
+  os=$(uname -s) || return 1
+  arch=$(uname -m) || return 1
+  case "$os" in
+    Linux) os=linux ;;
+    Darwin) os=darwin ;;
+    *) return 1 ;;
+  esac
+  case "$arch" in
+    x86_64 | amd64) arch=amd64 ;;
+    arm64 | aarch64) arch=arm64 ;;
+    *) return 1 ;;
+  esac
+  printf '%s-%s\n' "$os" "$arch"
+}
+
+# sha256_of FILE -> FILE の sha256 を返す
+sha256_of() {
+  local out
+  if command -v sha256sum >/dev/null; then
+    out=$(sha256sum "$1") || return 1
+  elif command -v shasum >/dev/null; then
+    out=$(shasum -a 256 "$1") || return 1
+  else
+    return 1
+  fi
+  printf '%s\n' "${out%% *}"
+}
+
+# fetch_release_gate DEST -> plugin の版の Release から writing-gate を DEST へ取り、release-binaries.sha256 と
+# 合えば 0 を返す。使えなければ理由を stderr へ 1 行出して 1 を返し、DEST を残さない (呼び手は go でビルドする)。
+# 照合の基準は plugin と一緒に配るファイルなので、Release の物が書き換えられていれば合わない。
+# Release より後にソースが変わった版でも合わない (CI が release-binaries.sha256 をソースに揃えさせる)。
+fetch_release_gate() {
+  local -r dest="$1" sums="$ROOT/release-binaries.sha256"
+  local platform version expected="" sum name actual
+  [ -f "$sums" ] || return 1
+  command -v curl >/dev/null || return 1
+  platform=$(release_platform) || return 1
+  version=$(jq -er '.version' "$ROOT/.claude-plugin/plugin.json") || return 1
+  [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || return 1
+  while read -r sum name; do
+    if [ "$name" = "writing-gate-$platform" ]; then
+      expected="$sum"
+    fi
+  done <"$sums"
+  [ -n "$expected" ] || return 1
+
+  local -r url="$RELEASE_BASE_URL/$version/writing-gate-$platform"
+  # 取れない環境で SessionStart を待たせないよう、接続と全体の時間を短く切る
+  if ! curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    --connect-timeout 5 --max-time 30 --output "$dest" "$url" 2>"$WORK_DIR/curl.err"; then
+    printf 'prepare-data: Release から writing-gate を取れませんでした (%s): %s\n' \
+      "$url" "$(tr '\n' ' ' <"$WORK_DIR/curl.err")" >&2
+    rm -f "$dest"
+    return 1
+  fi
+  if ! actual=$(sha256_of "$dest") || [ "$actual" != "$expected" ]; then
+    printf 'prepare-data: Release の writing-gate の sha256 が release-binaries.sha256 と合いません (%s)\n' "$url" >&2
+    rm -f "$dest"
+    return 1
+  fi
+  chmod +x "$dest" || {
+    rm -f "$dest"
+    return 1
+  }
+}
+
+readonly RELEASE_BASE_URL="https://github.com/usadamasa/japanese-writer/releases/download"
+
+if fetch_release_gate "$WORK_DIR/writing-gate"; then
+  say "Release のビルド済みの writing-gate を使います: $GATE"
+else
+  command -v go >/dev/null || die "go が見つかりません (Release のビルド済みの writing-gate を使えないとき、ビルドに使います)"
+  # 起動したリポジトリの devShell が付けた GOTOOLCHAIN=local は、そのリポジトリの方針なので受け継がない。
+  # PATH の go が go.mod より古ければ go が toolchain を取りに行く。hook は sandbox の外で動くので取得できる。
+  # 置き場は sandbox から書けないので、建て直しは利用者が `!` を前置して setup.sh を実行する。
+  say "writing-gate をビルドします: $GATE"
+  if ! GOTOOLCHAIN=auto go build -C "$ROOT" -o "$WORK_DIR/" ./...; then
+    printf 'prepare-data: go build に失敗しました｡原因は上の go の出力にあります (toolchain を取れなかったなど)\n' >&2
+    printf 'prepare-data: 原因を取り除いたら、セッションを開き直さずに次のコマンドを Claude Code のプロンプトで実行すると建て直せます:\n' >&2
+    printf '  ! CLAUDE_PLUGIN_DATA="%s" "%s"\n' "$DATA" "$ROOT/scripts/setup.sh" >&2
+    exit 1
+  fi
+  [ -x "$WORK_DIR/writing-gate" ] || die "ビルドは成功しましたが writing-gate がありません"
 fi
-[ -x "$WORK_DIR/writing-gate" ] || die "ビルドは成功しましたが writing-gate がありません"
 
 if ! errors=$(verify_gate "$WORK_DIR/writing-gate"); then
-  die "ビルドした writing-gate の検証に失敗しました｡data の bin/ は前回のまま残します"
+  die "用意した writing-gate の検証に失敗しました｡data の bin/ は前回のまま残します"
 fi
 
 # 前のバージョンの plugin のビルドが同時に動いていると、置いた直後に古い成果物で上書きされることがある。

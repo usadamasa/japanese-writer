@@ -72,7 +72,19 @@ CI と同じ確認は task で手元でも通せる。
 | `task lint` | golangci-lint と shellcheck と govulncheck を実行する |
 | `task vulncheck` | 到達する既知の脆弱性を govulncheck で調べる。CI と週次の vulncheck workflow も同じ task で合否を決める |
 | `task validate` | `claude plugin validate --strict` と、JSON / YAML が宣言した schema での検証を実行する |
+| `task release:checksums` | Release に載せる writing-gate の sha256 を `release-binaries.sha256` へ書く。`task release:checksums:check` は合うかを確かめるだけ |
 | `task eval -- COMMAND` | polish と proofread の効果と費用を測る。モデルを呼ぶので CI では回さない。手順と合格の条件は [evals/README.md](../evals/README.md) |
+
+### Release のバイナリ
+
+tagpr がタグを打つと、tagpr workflow の release-assets job が writing-gate を OS と CPU ごとに作り、draft の Release へ載せてから公開する
+(usadamasa/gh-manage の `release-go-binaries` action)。利用者の手元では `prepare-data.sh` が plugin の版の Release から取り、
+plugin と一緒に配る `release-binaries.sha256` と sha256 が合うときだけ使う。合わなければ go でビルドする。
+
+Go のソースか埋め込みルール (`rules.json`)、`go.mod` の `go` 行を変えたら、同じ PR で `task release:checksums` を実行して
+`release-binaries.sha256` を更新する。CI の release-binaries job が同じ action で作り直して突き合わせる。
+ビルドは同じ commit から同じ byte 列になるように組んであり、引数は `scripts/release-checksums.sh` と action の `build.sh` で揃える。
+配る OS と CPU を変えるときは、`scripts/release-checksums.sh` の `PLATFORMS` と、workflow が action へ渡す `platforms` を揃える。
 
 ### テストの置き場
 
