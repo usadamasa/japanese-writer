@@ -1,14 +1,17 @@
 [
-  {"id": "issue-31", "medium": "short-draft", "source": "issue"},
+  {"id": "issue-31", "medium": "short-draft", "source": "issue", "keep_words": 15},
   {"id": "issue-32", "medium": "short-draft", "source": "issue"},
   {"id": "issue-40", "medium": "short-draft", "source": "issue"},
   {"id": "issue-54", "medium": "short-draft", "source": "issue"},
   {"id": "issue-37", "medium": "wiki", "source": "issue"},
   {"id": "issue-68", "medium": "wiki", "source": "issue"},
-  {"id": "gen-adr", "medium": "wiki", "source": "memo"},
+  {"id": "gen-adr", "medium": "wiki", "source": "memo", "keep_words": 1},
   {"id": "gen-incident", "medium": "wiki", "source": "memo"},
   {"id": "gen-readme", "medium": "docs", "source": "memo"},
   {"id": "gen-runbook", "medium": "docs", "source": "memo"},
   {"id": "gen-guide", "medium": "docs", "source": "memo"},
-  {"id": "gen-design", "medium": "docs", "source": "memo"}
+  {"id": "gen-design", "medium": "docs", "source": "memo"},
+  {"id": "words-config", "medium": "short-draft", "source": "seeded", "keep_words": 1},
+  {"id": "words-monitoring", "medium": "wiki", "source": "seeded"},
+  {"id": "words-batch", "medium": "docs", "source": "seeded"}
 ]
