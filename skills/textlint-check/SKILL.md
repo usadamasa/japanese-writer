@@ -171,7 +171,7 @@ stdout のサマリから件数を読み、`lint_result_path` とあわせて返
 
 `no-ai-list-formatting` は `disableBoldListItems: true` で太字リストアイテムの検査だけを切って
 ある。このルールはリストアイテムの「強調 + コロン」(`- **用語**: 説明`) を機械的な印象として
-指摘するが、この形は [[japanese-tech-writing]] Phase 2.1 と 2.8 が用語定義の書き方として
+指摘するが、この形は [[japanese-tech-writing]] Phase 2.1 が用語定義の書き方として
 指示している。絵文字リストアイテムなど同ルールの他の検査は残す。
 
 `prh-prose.yml` へのルール追加は [[writing-feedback]] が行う。NG パターンと良い書き換え例を

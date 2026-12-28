@@ -100,6 +100,7 @@ task eval -- --out tmp/light words   # 残った禁止語を数える
 | 残った禁止語 | 条件に入れる前 | 原文 58 件のうち 9 件で、届いた (A は 28 件、B は 54 件) |
 
 この結果から、ふだんの推敲を polish に替え、proofread は警告まで要る点検に残した。
+効き目が見えない規範は指示文から外し、[removed-norms.md](removed-norms.md) に理由とともに並べた。
 
 polish には、次の弱点が残った。
 

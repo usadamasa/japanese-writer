@@ -16,7 +16,6 @@ proofreader subagent は検出した修正候補を必ず以下の 3 Tier のい
 |---------|-----|
 | textlint auto-fix 可能 rule | 二重否定の除去、 冗長表現 (lint 結果の `applied_fixes` に入っているもの)、 長音記号統一 |
 | タイポ・表記揺れ | 全角英数 → 半角、 半角句読点 → 全角 |
-| 英文略号の和訳 (japanese-tech-writing Phase 2.9) | `e.g.` → 「例えば」 / `i.e.` → 「すなわち」 / `etc.` → 「など」 / `cf.` → 「参照: 」 |
 | 数字・日付表記の半角化 (japanese-tech-writing Phase 2.7) | 全角アラビア → 半角 / 「午前10時」 → 「10:00」 / 全角チルダ `～` → 波ダッシュ `〜` |
 | リンクテキスト「こちら」「click here」検出 (japanese-tech-writing Phase 2.10) | grep ベース検出 → 提案差し替え (1 候補に絞れるなら Tier 1、複数候補なら Tier 2) |
 
@@ -35,7 +34,7 @@ subagent が `Edit` ツールで適用する。 親には件数と適用箇所�
 | japanese-tech-writing 規範違反 (Phase 2) | パラグラフ分割 (Phase 2.2)、 段落の論証順序 (Phase 2.2)、 前方参照の位置 (Phase 2.2)、 受動態多用 (Phase 2.4: 能動態を既定とする)、 箇条書きの lead-in コロン違反 (Phase 2.8) |
 | japanese-tech-writing Phase 1 違反 | 重点先行できてない (節が背景から始まる、Phase 1.4) → 構造変更提案 / scope 節欠落 (ADR/Design Doc/Stock で必須、Phase 1.3) → 追加提案 |
 | 述語の選び方 (japanese-tech-writing Phase 2.3) | 長所とも欠陥とも読める否定の述語 (「落ちない」) で書いた欠陥 / 断片や、成り立たせたい事柄の決まらない述語で書いた目的 (「〜用に、」「当たるよう」) |
-| japanese-tech-writing Phase 2 新規節違反 | 一文 100 字超 (Phase 2.5)・読点 3 個以上 / 平易語の選択 (Phase 2.6) / 「あなた」使用 (Phase 2.4 で却下されている) |
+| japanese-tech-writing Phase 2 新規節違反 | 一文 100 字超 (Phase 2.5)・読点 3 個以上 / 平易語の選択 (Phase 2.6) |
 | 通読で推敲した文 (`agents/proofreader.md` の Step 1) | 係り先が一読で決まらない文の語順を変える / 本文から決まる主語や述語を補う / 同じものを指す語を揃える。`reader_gain` を書けるものだけ |
 | 制作過程の漏出 ([[sanitize-artifacts]]) | 依頼への応答 (「ご要望に従い」) / 修正の履歴 (「前回の版と異なり」) / 制約の宣言 (「〜は使わない」) / 方針転換の経緯注記 (「以前は X だったが現在は不要」) → 削除案、 または制約を満たした記述への置換案 |
 
@@ -98,12 +97,12 @@ Tier 2 は問い合わせずに適用されるので、`suggestion` は元の文
 3. 修正内容が japanese-tech-writing 規範違反なら:
    - Phase 1 違反 (文書の種類の判定不整合・scope 節欠落・重点先行できてない) → 構造変更を伴うので Tier 2 (修正方向が複数の場合は Tier 3)
    - Phase 1.1 の立場と文末の不一致 → 常に Tier 3。直す向きが立場の判定に依存し、subagent は依頼の行き先を知らないため
-   - Phase 2 形式的 (整形ルール: ダッシュ等、英文略号の和訳、数字日付の半角化) → 一意に修正できるなら Tier 1、文脈判断が要るなら Tier 2
+   - Phase 2 形式的 (整形ルール: ダッシュ等、数字日付の半角化) → 一意に修正できるなら Tier 1、文脈判断が要るなら Tier 2
    - Phase 2 構造的 (段落分割、 論証順序、能動態化、リスト形式変換) → Tier 2
    - Phase 2.3 の述語の選び方 (欠陥の述語、目的の節) → Tier 2。前後の文から、欠陥を述べた文かどうかが
      決まらないとき、または目的で成り立たせたい事柄が決まらないときは Tier 3
    - Phase 2.3 のその他の論証の厳密さ違反 → Tier 3
-   - Phase 2.4 視点と語り の違反 (「あなた」使用は Phase 2.4 で却下) → Tier 2 (置換候補が一意なので)、その他は Tier 3
+   - Phase 2.4 視点と語り の違反 → Tier 3
    - 論理構造の違反 (重点先行・段落先頭文・論証一方向・例支持) → Tier 3 (網羅視点で警告のみ)
 
 4. 修正内容が sanitize-artifacts 違反 (制作過程の漏出) なら:
