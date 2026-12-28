@@ -1,0 +1,48 @@
+name: auto-merge-low
+
+# claude-review が low と判定し、CI が通った PR を人の指示なしにマージする。
+# 条件、hold の扱い、止め方は usadamasa/gh-manage の actions/auto-merge-low/README.md にある。
+# 変数 AUTO_MERGE_LOW が on のときだけマージする。dry-run では結果を job summary に書くだけにする
+on:
+  # PR の CI と claude-review の完了
+  workflow_run:
+    workflows:
+      - ci
+      - claude-review
+    types:
+      - completed
+  # Draft の解除と、hold の取り外し。PR の head は checkout も実行もしない
+  pull_request_target:
+    types:
+      - ready_for_review
+      - unlabeled
+
+# 毎回すべての PR を調べるので、待っている run が新しい run に置き換わっても取りこぼさない。
+# マージの途中で止めないよう、動いている run は取り消さない
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: >-
+      (vars.AUTO_MERGE_LOW == 'on' || vars.AUTO_MERGE_LOW == 'dry-run')
+      && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+      && (github.event.action != 'unlabeled' || github.event.label.name == 'hold')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: read
+      contents: read
+      # issues: write はラベルを付ける issues API のため
+      issues: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - uses: usadamasa/gh-manage/actions/auto-merge-low@v2026.1228.9
+        with:
+          mode: ${{ vars.AUTO_MERGE_LOW }}
+          client-id: ${{ vars.TAGPR_CLIENT_ID }}
+          private-key: ${{ secrets.TAGPR_PRIVATE_KEY }}
