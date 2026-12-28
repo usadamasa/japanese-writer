@@ -90,6 +90,12 @@ func (a *app) report() error {
 		all.Rates[rival] = winRate(o)
 	}
 
+	table, words, err := a.wordsTable(ds)
+	if err != nil {
+		return err
+	}
+	all.Words, all.OriginalWords = words.left, words.original
+
 	var b strings.Builder
 	b.WriteString("# proofread の測定結果\n\n## 合格の条件\n\n| 項目 | 結果 | 合否 |\n| --- | --- | --- |\n")
 	for _, v := range judgeTotals(all) {
@@ -121,10 +127,6 @@ func (a *app) report() error {
 			}
 		}
 		fmt.Fprintf(&b, "| %s | %.0f%% | %d / %d |\n", arm, 100*mean(changed[arm]), untouched, len(changed[arm]))
-	}
-	table, err := a.wordsTable(ds)
-	if err != nil {
-		return err
 	}
 	b.WriteString("\n## 残った禁止語\n\ntextlint の prh ルールの指摘を数える。残してよい数は、引用のように直さないのが正しいもの。\n\n" + table)
 	b.WriteString("\n## C の重い指摘\n\n")

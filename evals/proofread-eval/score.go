@@ -12,6 +12,7 @@ const (
 	maxHeavy        = 1
 	minWinRate      = 0.5
 	maxCostRatio    = 3.0
+	maxWordsRatio   = 0.2
 
 	checkMinDetected = 12
 	checkMaxFalse    = 1
@@ -77,6 +78,9 @@ type totals struct {
 	Heavy   map[string]int
 	Cost    map[string]float64
 	Rates   map[string]float64 // 相手の arm ごとの C の勝率
+	Words   map[string]int     // arm ごとに残った、直すべき禁止語
+	// OriginalWords は原文にあった、直すべき禁止語｡Words と同じく 2 回分を足す｡
+	OriginalWords int
 }
 
 type verdict struct {
@@ -102,6 +106,11 @@ func judgeTotals(t totals) []verdict {
 			Name:   "費用",
 			Detail: fmt.Sprintf("C $%.2f、A $%.2f", t.Cost["C"], t.Cost["A"]),
 			Pass:   t.Cost["A"] > 0 && t.Cost["C"] <= maxCostRatio*t.Cost["A"],
+		},
+		{
+			Name:   "残った禁止語",
+			Detail: fmt.Sprintf("C %d 件、原文 %d 件 (A %d 件、B %d 件)", t.Words["C"], t.OriginalWords, t.Words["A"], t.Words["B"]),
+			Pass:   float64(t.Words["C"]) <= maxWordsRatio*float64(t.OriginalWords),
 		},
 	}
 }
