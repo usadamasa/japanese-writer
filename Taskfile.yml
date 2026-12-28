@@ -15,6 +15,11 @@ tasks:
       - go test -race ./...
       - bats tests/
 
+  eval:
+    desc: proofread の効果と費用を測る (モデルを呼ぶ｡使い方は evals/README.md)
+    cmds:
+      - go run ./evals/proofread-eval {{.CLI_ARGS}}
+
   lint:
     desc: golangci-lint と shellcheck と govulncheck を実行する
     cmds:

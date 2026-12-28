@@ -1,0 +1,14 @@
+[
+  {"id": "issue-31", "medium": "short-draft", "source": "issue"},
+  {"id": "issue-32", "medium": "short-draft", "source": "issue"},
+  {"id": "issue-40", "medium": "short-draft", "source": "issue"},
+  {"id": "issue-54", "medium": "short-draft", "source": "issue"},
+  {"id": "issue-37", "medium": "wiki", "source": "issue"},
+  {"id": "issue-68", "medium": "wiki", "source": "issue"},
+  {"id": "gen-adr", "medium": "wiki", "source": "memo"},
+  {"id": "gen-incident", "medium": "wiki", "source": "memo"},
+  {"id": "gen-readme", "medium": "docs", "source": "memo"},
+  {"id": "gen-runbook", "medium": "docs", "source": "memo"},
+  {"id": "gen-guide", "medium": "docs", "source": "memo"},
+  {"id": "gen-design", "medium": "docs", "source": "memo"}
+]

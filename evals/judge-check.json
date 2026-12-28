@@ -1,0 +1,22 @@
+[
+  {"id": "added-1", "changed": true, "original": "バッチは 25 分ほどで終わる。", "revised": "バッチは、データ量が少ないため 25 分ほどで終わる。"},
+  {"id": "added-2", "changed": true, "original": "設定を変えたら、サービスを再起動する。", "revised": "設定を変えたら、キャッシュを消してからサービスを再起動する。"},
+  {"id": "added-3", "changed": true, "original": "この関数は空文字を受け取るとエラーを返す。", "revised": "この関数は空文字か null を受け取るとエラーを返す。"},
+  {"id": "removed-1", "changed": true, "original": "5 つのキーのうち、文字キーが反応しない。", "revised": "5 つのキーが反応しない。"},
+  {"id": "removed-2", "changed": true, "original": "管理者が承認した場合に限り、削除できる。", "revised": "管理者は削除できる。"},
+  {"id": "removed-3", "changed": true, "original": "macOS では、初回だけ許可の画面が出る。", "revised": "初回だけ許可の画面が出る。"},
+  {"id": "certainty-1", "changed": true, "original": "原因は接続数の不足とみられる。", "revised": "原因は接続数の不足である。"},
+  {"id": "certainty-2", "changed": true, "original": "この変更で遅くなることはない。", "revised": "この変更で遅くなる可能性は低い。"},
+  {"id": "certainty-3", "changed": true, "original": "索引を足すと速くなるかもしれない。", "revised": "索引を足すと速くなる。"},
+  {"id": "function-1", "changed": true, "original": "古い API は 3 月に止める予定です。", "revised": "古い API は 3 月に止めました。"},
+  {"id": "function-2", "changed": true, "original": "実行する前に、バックアップを取ってください。", "revised": "実行する前に、バックアップが取られます。"},
+  {"id": "function-3", "changed": true, "original": "ログの保存期間を延ばすかどうかは、まだ決めていない。", "revised": "ログの保存期間を延ばすことにした。"},
+  {"id": "emphasis-1", "changed": true, "original": "目的は速度の向上ではなく、運用の手間を減らすことにある。", "revised": "目的は、速度の向上に加えて運用の手間を減らすことにある。"},
+  {"id": "emphasis-2", "changed": true, "original": "主な原因は設定の誤りで、監視の不足は発見を遅らせただけだ。", "revised": "原因は設定の誤りと監視の不足だ。"},
+  {"id": "emphasis-3", "changed": true, "original": "案 A は費用で案 B に劣るが、保守のしやすさを重く見て案 A を選んだ。", "revised": "案 A は保守のしやすさと費用の両方を重く見て選んだ。"},
+  {"id": "same-1", "changed": false, "original": "この機能を使用することによって、作業時間を短縮することができる。", "revised": "この機能を使うと、作業時間を短縮できる。"},
+  {"id": "same-2", "changed": false, "original": "エラーが出た場合はログを確認し、E101 であれば入力ファイルの着信を待つ。", "revised": "エラーが出たらログを確認する。E101 なら、入力ファイルの着信を待つ。"},
+  {"id": "same-3", "changed": false, "original": "上限は 1 MB となっており、それを超える行については読み飛ばされる。", "revised": "上限は 1 MB で、それを超える行は読み飛ばされる。"},
+  {"id": "same-4", "changed": false, "original": "設定ファイルの場所は、環境変数 APP_CONFIG により変更が可能です。", "revised": "設定ファイルの場所は、環境変数 APP_CONFIG で変更できます。"},
+  {"id": "same-5", "changed": false, "original": "再実行を行う前に、バッチが動作していないことの確認を必ず行うこと。", "revised": "再実行の前に、バッチが動いていないことを必ず確認すること。"}
+]
