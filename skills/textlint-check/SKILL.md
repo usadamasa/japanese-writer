@@ -1,10 +1,7 @@
 ---
 name: textlint-check
 description: >-
-  textlint CLI による markdown の機械点検。 ai っぽい表現と日本語悪文を検出・自動修正し、
-  句読点の字種や英文略号といった表記ルールも prh で強制する。
-  文書の種類ごとにルールを切り替えられるよう、呼び出し元が config_root で `.textlintrc.json` を指定する。
-  docs 系リポジトリやノートの .md を編集した後、および文面を出力する直前に使う。
+  docs 系リポジトリやノートの .md を編集した後、文面を出力する直前に、textlint で markdown を機械点検するときに使う。
   Slack 短文には適用しない。
 ---
 

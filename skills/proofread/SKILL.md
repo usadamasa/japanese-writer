@@ -1,13 +1,9 @@
 ---
 name: proofread
 description: >-
-  md ドラフト (wiki 草稿、 ADR/Design Doc、 探索ノート、 タスク本文の下書き) の総合添削。
-  読み手が止まる文・機械点検・文章規範・制作過程の漏出をチェックし、確度別に分類した修正を適用して報告する。
-  修正案が一意なものは問い合わせずに反映し、論証や事実確認が要るものだけ警告に留める。
-  ドメイン固有の用語・事実チェックは domain_check 引数で、書き手の文体は style_check 引数で差し込む。
-  「網羅的に点検して」「警告まで出して」と頼まれたときや、domain_check・style_check・config_root を渡すときに使う。
-  .md を書き上げた直後や、文面を外部へ出力する直前のふだんの推敲には、費用の軽い polish を使う。
-  日誌・議事メモや個人 OSS の README には適用しない。
+  md のドラフトを「網羅的に点検して」「警告まで出して」と頼まれたとき、
+  domain_check・style_check・config_root を渡して添削するときに使う。
+  ふだんの推敲は polish の担当。日誌・議事メモや個人 OSS の README には適用しない。
 ---
 
 # proofread
