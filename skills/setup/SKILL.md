@@ -59,4 +59,4 @@ CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" "${CLAUDE_PLUGIN_ROOT}/scripts/setup.
 ## やらないこと
 
 - 前提コマンドのインストール
-- textlint のパッケージ取得。初回の `proofread` で `npx` が取りに行く
+- textlint のパッケージ取得。初回の `polish` か `proofread` で `npx` が取りに行く

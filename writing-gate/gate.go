@@ -453,7 +453,7 @@ func buildReason(findings []prose.Finding, skipped []string) string {
 		fmt.Fprintf(&b, "\n未点検 (上限超過) %d 件: %s\n", len(sorted), strings.Join(sorted, ", "))
 	}
 	b.WriteString("\n語彙・表記の点検はここでは行っていない｡" +
-		"外部へ出す文書なら proofread skill を続けて呼ぶ｡\n")
+		"外部へ出す文書なら polish skill を続けて呼ぶ｡\n")
 	b.WriteString("\n同じ指摘はこのセッションでは 1 回しか出さない｡" +
 		"ここに載った指摘は次の Stop では判定に入らない｡\n")
 	b.WriteString("\nこの指摘が面に合わない場合 (議事録・対話ログなど) は、" +
