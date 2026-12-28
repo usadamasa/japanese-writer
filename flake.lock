@@ -16,9 +16,27 @@
         "type": "github"
       }
     },
+    "patch-go": {
+      "locked": {
+        "dir": "nix/patch-go",
+        "lastModified": 1798416637,
+        "narHash": "sha256-YvocuCa7jo0JhdERQ+rFbIOq4LEK1c3IXhVU7A9SyfU=",
+        "owner": "usadamasa",
+        "repo": "gh-manage",
+        "rev": "e555d0d97341f7ea146529be308a8ceca0245ba3",
+        "type": "github"
+      },
+      "original": {
+        "dir": "nix/patch-go",
+        "owner": "usadamasa",
+        "repo": "gh-manage",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "patch-go": "patch-go"
       }
     }
   },
