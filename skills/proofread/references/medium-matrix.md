@@ -13,7 +13,7 @@
 `style_check` 列は `proofread` の `style_check` 引数で文体 skill が差し込まれたときだけ適用する。未指定なら
 全 medium で skip し、 `skipped` に記録する。
 
-<sup>1</sup> note では japanese-tech-writing の Tier 2 提案 (段落分割等の構造変更提案) を抑制し、 Tier 3 警告のみ出力。 「思考のスケッチ段階」 を尊重するため。
+<sup>1</sup> note では japanese-tech-writing の Tier 2 提案 (段落分割等の構造変更提案) を抑制し、 Tier 3 警告のみ出力。 「思考のスケッチ段階」 を尊重するため。 誤字と表記の直しは構造に触れないので Tier 2 で出す。
 
 <sup>2</sup> short-draft は短文中心 (タスク本文・チケット説明) 。 パラグラフライティング規範は適用対象外。
 
