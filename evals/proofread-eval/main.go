@@ -1,5 +1,5 @@
 // proofread-eval は、同じ下書きを素の Claude (A)・数行の指示 (B)・proofread (C) に推敲させ、
-// 意味の変化・読みやすさ・費用を比べる｡手元の Mac の claude CLI を呼ぶ｡測り方は evals/README.md｡
+// 意味の変化・読みやすさ・費用を比べる｡推敲は手元の Mac の claude、判定は agy を呼ぶ｡測り方は evals/README.md｡
 package main
 
 import (
@@ -21,7 +21,7 @@ const (
 	rounds           = 2
 	pilotDrafts      = 2
 	reviseBudgetUSD  = 3.0
-	judgeBudgetUSD   = 1.0
+	draftBudgetUSD   = 1.0
 	textlintDataPath = ".claude/plugins/data/japanese-writer-usadamasa/bin/textlint-run.sh"
 )
 
@@ -37,6 +37,8 @@ type app struct {
 	root     string // リポジトリの root
 	out      string
 	bin      string
+	agy      string
+	only     string // "revise" か "judge" なら、その段階だけを動かす
 	limitUSD float64
 	parallel int
 }
@@ -65,7 +67,9 @@ func run(args []string) error {
 	root := fl.String("root", ".", "リポジトリの root")
 	out := fl.String("out", "", "結果の置き場 (既定は <root>/tmp/proofread-eval)")
 	bin := fl.String("claude", "claude", "claude CLI")
-	limit := fl.Float64("limit", 80, "費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
+	agy := fl.String("agy", "agy", "agy CLI (判定役)")
+	only := fl.String("only", "", "pilot と run を片方の段階だけ動かす (revise か judge)")
+	limit := fl.Float64("limit", 80, "claude の費用の合計がこの額 (USD) に達したら、新しい呼び出しを始めない")
 	parallel := fl.Int("parallel", 3, "同時に動かす数")
 	if err := fl.Parse(args); err != nil {
 		return err
@@ -77,11 +81,14 @@ func run(args []string) error {
 	if *parallel < 1 {
 		return errors.New("--parallel は 1 以上にしてください")
 	}
+	if !slices.Contains([]string{"", "revise", "judge"}, *only) {
+		return fmt.Errorf("--only は revise か judge です: %s", *only)
+	}
 	abs, err := filepath.Abs(*root)
 	if err != nil {
 		return err
 	}
-	a := &app{root: abs, out: *out, bin: *bin, limitUSD: *limit, parallel: *parallel}
+	a := &app{root: abs, out: *out, bin: *bin, agy: *agy, only: *only, limitUSD: *limit, parallel: *parallel}
 	if a.out == "" {
 		a.out = filepath.Join(abs, "tmp", "proofread-eval")
 	} else if a.out, err = filepath.Abs(a.out); err != nil {
@@ -166,6 +173,7 @@ func exists(path string) bool {
 type record struct {
 	CostUSD  float64   `json:"cost_usd"`
 	Turns    int       `json:"turns"`
+	Tokens   int       `json:"tokens,omitempty"`
 	Denials  int       `json:"permission_denials"`
 	Output   string    `json:"output,omitempty"`
 	Changes  []change  `json:"changes,omitempty"`
@@ -229,7 +237,7 @@ func (a *app) runJobs(jobs []job) error {
 		wg.Go(func() {
 			defer func() { <-sem }()
 			rec, rep, err := j.do()
-			rec.CostUSD, rec.Turns, rec.Denials = rep.CostUSD, rep.Turns, rep.Denials
+			rec.CostUSD, rec.Turns, rec.Tokens, rec.Denials = rep.CostUSD, rep.Turns, rep.Tokens, rep.Denials
 			base := strings.TrimSuffix(j.path, ".json")
 			path := j.path
 			if err != nil {
@@ -283,7 +291,9 @@ func (a *app) draft() error {
 				if err != nil {
 					return record{}, reply{}, err
 				}
-				rep, err := a.ask(call{Prompt: p, Model: mainModel, BudgetUSD: judgeBudgetUSD})
+				rep, err := inEmptyDir(func(dir string) (reply, error) {
+					return runClaude(a.bin, call{Dir: dir, Prompt: p, Model: mainModel, BudgetUSD: draftBudgetUSD})
+				})
 				if err != nil {
 					return record{}, rep, err
 				}
@@ -298,15 +308,14 @@ func (a *app) draft() error {
 	return a.runJobs(jobs)
 }
 
-// ask は道具を使わせず、空の作業ディレクトリで 1 回だけ聞く｡
-func (a *app) ask(c call) (reply, error) {
+// inEmptyDir は、リポジトリの指示ファイルを読ませないよう、空の作業ディレクトリで f を呼ぶ｡
+func inEmptyDir(f func(dir string) (reply, error)) (reply, error) {
 	dir, err := os.MkdirTemp("", "proofread-eval-")
 	if err != nil {
 		return reply{}, err
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	c.Dir = dir
-	return runClaude(a.bin, c)
+	return f(dir)
 }
 
 // ---- 推敲 ----
@@ -433,7 +442,9 @@ func (a *app) judgeMeaning(model, original, revised string) (record, reply, erro
 	if err != nil {
 		return record{}, reply{}, err
 	}
-	rep, err := a.ask(call{Prompt: p, Model: model, Schema: meaningSchema, BudgetUSD: judgeBudgetUSD})
+	rep, err := inEmptyDir(func(dir string) (reply, error) {
+		return runAgy(a.agy, dir, model, p, meaningSchema)
+	})
 	if err != nil {
 		return record{}, rep, err
 	}
@@ -451,7 +462,9 @@ func (a *app) judgeReadability(model, first, second string) (record, reply, erro
 	if err != nil {
 		return record{}, reply{}, err
 	}
-	rep, err := a.ask(call{Prompt: p, Model: model, Schema: readabilitySchema, BudgetUSD: judgeBudgetUSD})
+	rep, err := inEmptyDir(func(dir string) (reply, error) {
+		return runAgy(a.agy, dir, model, p, readabilitySchema)
+	})
 	if err != nil {
 		return record{}, rep, err
 	}
@@ -568,14 +581,19 @@ func (a *app) check() error {
 }
 
 func (a *app) measure(round int, ds []draft) error {
-	var jobs []job
-	for _, d := range ds {
-		for _, arm := range arms {
-			jobs = append(jobs, a.reviseJob(round, arm, d))
+	if a.only != "judge" {
+		var jobs []job
+		for _, d := range ds {
+			for _, arm := range arms {
+				jobs = append(jobs, a.reviseJob(round, arm, d))
+			}
+		}
+		if err := a.runJobs(jobs); err != nil {
+			return err
 		}
 	}
-	if err := a.runJobs(jobs); err != nil {
-		return err
+	if a.only == "revise" {
+		return nil
 	}
 	jobs, err := a.judgeJobs(round, ds)
 	if err != nil {
@@ -601,7 +619,13 @@ func (a *app) ready() ([]draft, error) {
 	return ds, a.pinCommit()
 }
 
-// pinCommit は、途中で版が変わった結果を混ぜないよう、測る commit を最初に記録して以後は照合する｡
+// measuredPaths は推敲と判定の結果を左右するもの｡測定のスクリプトや README を直しても測り直しにはしない｡
+var measuredPaths = []string{
+	".claude-plugin", "agents", "hooks", "internal", "scripts", "skills", "writing-gate",
+	"evals/corpus", "evals/prompts",
+}
+
+// pinCommit は、途中で中身が変わった結果を混ぜないよう、測り始めの commit を記録して以後は照合する｡
 func (a *app) pinCommit() error {
 	git := func(args ...string) (string, error) {
 		out, err := exec.Command("git", append([]string{"-C", a.root}, args...)...).Output()
@@ -614,20 +638,25 @@ func (a *app) pinCommit() error {
 	if dirty != "" {
 		return errors.New("作業ツリーに変更があります｡下書きも含めてコミットしてから測ってください")
 	}
-	head, err := git("rev-parse", "HEAD")
-	if err != nil {
-		return fmt.Errorf("git rev-parse: %w", err)
-	}
 	path := filepath.Join(a.out, "commit.txt")
 	pinned, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
+		head, err := git("rev-parse", "HEAD")
+		if err != nil {
+			return fmt.Errorf("git rev-parse: %w", err)
+		}
 		return writeFile(path, []byte(head+"\n"))
 	}
 	if err != nil {
 		return err
 	}
-	if p := strings.TrimSpace(string(pinned)); p != head {
-		return fmt.Errorf("測り始めた commit は %s です｡その commit に戻すか、--out で別の置き場を指定してください", p)
+	from := strings.TrimSpace(string(pinned))
+	changed, err := git(append([]string{"diff", "--name-only", from, "HEAD", "--"}, measuredPaths...)...)
+	if err != nil {
+		return fmt.Errorf("git diff %s: %w", from, err)
+	}
+	if changed != "" {
+		return fmt.Errorf("測り始めた %s から、結果を左右するファイルが変わっています｡元に戻すか、--out で別の置き場を指定してください:\n%s", from, changed)
 	}
 	return nil
 }
@@ -642,16 +671,15 @@ func (a *app) pilot() error {
 	if err := a.measure(1, sample); err != nil {
 		return err
 	}
-	var sum float64
-	for _, sub := range []string{"revise", "meaning", "readability"} {
-		s, err := (&app{out: filepath.Join(a.out, "round-1", sub)}).spent()
-		if err != nil {
-			return err
-		}
-		sum += s
+	if a.only == "judge" {
+		return nil
+	}
+	sum, err := (&app{out: filepath.Join(a.out, "round-1", "revise")}).spent()
+	if err != nil {
+		return err
 	}
 	estimate := sum / pilotDrafts * float64(len(ds)*rounds)
-	fmt.Printf("試し測りは $%.2f｡全体の見積もりは $%.2f (上限 $%.2f)\n", sum, estimate, a.limitUSD)
+	fmt.Printf("試し測りの推敲は $%.2f｡推敲全体の見積もりは $%.2f (上限 $%.2f)\n", sum, estimate, a.limitUSD)
 	if estimate > a.limitUSD {
 		return errors.New("見積もりが上限を超えます｡続けるかを決めてから --limit を上げてください")
 	}
@@ -667,6 +695,9 @@ func (a *app) full() error {
 		if err := a.measure(round, ds); err != nil {
 			return err
 		}
+	}
+	if a.only == "revise" {
+		return nil
 	}
 	return a.report()
 }
