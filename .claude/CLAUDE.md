@@ -67,11 +67,25 @@ CI と同じ確認は task で手元でも通せる。
 | コマンド | 内容 |
 | ---- | ---- |
 | `task build` | `bin/writing-gate` をビルドする |
-| `task test` | ビルドしてから Go のテストと bats を実行する |
+| `task test` | ビルドしてから Go のテストと prh のルールのテストと bats を実行する |
+| `task test:prh` | prh のルールのテストだけを実行する。1 秒ほどで終わる |
 | `task lint` | golangci-lint と shellcheck と govulncheck を実行する |
 | `task vulncheck` | 到達する既知の脆弱性を govulncheck で調べる。CI と週次の vulncheck workflow も同じ task で合否を決める |
 | `task validate` | `claude plugin validate --strict` と、JSON / YAML が宣言した schema での検証を実行する |
 | `task eval -- COMMAND` | polish と proofread の効果と費用を測る。モデルを呼ぶので CI では回さない。手順と合格の条件は [evals/README.md](../evals/README.md) |
+
+### テストの置き場
+
+テストは、確かめたいことを見られる一番下の層に足す。上の層には、下の層をつないだときにだけ起きるずれを見るテストを置く。
+
+| 層 | 置き場 | 見るもの |
+| ---- | ---- | ---- |
+| 単体 | `*_test.go`、`tests/prh-rules.test.mjs` | writing-gate の判定、prh のルールが拾う文と拾わない文 |
+| スクリプト | `tests/*.bats` (下の 2 つを除く) | hook・スクリプト・jq フィルタの分岐。go と npx は mock に差し替える |
+| 結合 | `tests/textlint-config.bats`、`tests/writing-gate-e2e.bats` | 実物の textlint と config の組み合わせ、実物の writing-gate のビルドから Stop hook の block まで |
+
+prh のルールを足すときは、拾う文と拾わない文の組を `tests/prh-rules.test.mjs` へ足す。`tests/textlint-config.bats` には足さない。
+`setup.sh`・`plugin-build.sh`・SessionStart hook は `prepare-data.sh` を呼ぶ入口なので、ビルドの分岐は `prepare-data.bats` で見る。
 
 参考にした・翻案した skill・gist・書籍は [ACKNOWLEDGMENTS.md](../ACKNOWLEDGMENTS.md) に載せる。
 
