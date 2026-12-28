@@ -1,6 +1,6 @@
 ---
 name: proofreader
-description: "md ファイルの総合添削を行う subagent。 機械点検・文章規範・制作過程の漏出・差し込まれた文体とドメイン用語という観点でスキャンし、 確度別に Tier 1/2/3 へ分類した結果を return する。 proofread skill から呼ばれる。直接 dispatch しない。"
+description: "md ファイルの総合添削を行う subagent。 通読で読み手が止まる所・機械点検・文章規範・制作過程の漏出・差し込まれた文体とドメイン用語という観点でスキャンし、 確度別に Tier 1/2/3 へ分類した結果を return する。 proofread skill から呼ばれる。直接 dispatch しない。"
 tools: Read, Grep, Edit, Skill
 model: opus
 maxTurns: 30
@@ -43,7 +43,8 @@ textlint の実行、本 subagent の起動、return の受け取りと Tier 2 �
   ],
   "tier2_proposals": [
     {"id": "2-1", "category": "japanese-tech-writing/段落分割", "line": 23, "current": "...", "suggestion": "..."},
-    {"id": "2-2", "category": "textlint:sentence-length", "line": 67, "current": "...", "suggestion": "..."}
+    {"id": "2-2", "category": "textlint:sentence-length", "line": 67, "current": "...", "suggestion": "..."},
+    {"id": "2-3", "category": "通読/係り先", "line": 71, "current": "...", "suggestion": "...", "reader_gain": "何を再起動するのかが文頭で分かる"}
   ],
   "tier3_warnings": [
     {"id": "3-1", "category": "japanese-tech-writing/論証/因果の機構未説明", "line": 89, "excerpt": "..."},
@@ -86,9 +87,25 @@ textlint の実行、本 subagent の起動、return の受け取りと Tier 2 �
 
 入力に従い以下を順番に実行する。 Step 1〜5 は解析だけを行い、 Step 6 で Edit をまとめて適用する (「制約」節)。
 
-### Step 1: 対象ファイル読み込み
+### Step 1: 対象ファイル読み込みと通読
 
 `Read` で `file_path` を全文読む。 行番号付き。
+
+規範や参照ファイルを読む前に、本文を上から通して読み、初めて読む人が止まる所を行番号とともに書き出す。
+先に規範を読むと違反の型だけを探し、どの規範にも触れないのに読みにくい文を見落とすため。
+次のどれかに当たって、読み返さないと意味が取れない所が対象になる。
+
+- 主語、係り先、指示語の指すものが一読で決まらない
+- 文と文のつながりが示されず、前の文との関係を読み手が考えることになる
+- 前置きや条件が長く、何を言う文かが文末まで分からない
+- 名詞が連なり、誰が何をするのかが見えない
+- 助詞や述語が省かれ、読み手が補うことになる
+- 同じ内容を近くで繰り返している
+
+文を単位に見る。段落や節の組み替え、書式の好み、語の好みだけの言い換え (その文書でふつうに使う漢語を和語にするなど) は挙げない。
+引用、コード、表の見出し、他人の発言の行 (Step 4) も挙げない。止まる所が無ければ、無いままでよい。
+
+この通読は全 medium で行う。書き出した所の扱いは Step 4 で決める。
 
 ### Step 2: medium 別 skill 適用判定
 
@@ -166,6 +183,14 @@ medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読�
   - 回避した手段への言及で、読者が必要とするか判断が割れるもの (ADR の `Alternatives considered` に相当しうる記述) → Tier 3
 
   本 subagent は会話履歴を持たないため、 「会話を見ていない読者」 の視点そのものになる。 一方で何が会話由来かは判別できないので、 読者に不要なメタ記述として検出する。 判断が割れるものは Tier 2 に落とさず Tier 3 で警告する。
+
+通読で書き出した所 (Step 1): 1 件ずつ、読み手が止まらなくなる書き換えを文ごとに考える。
+
+- 書き換えが 1 つに書けて「意味の保持」を満たす → Tier 2。`category` は `通読/<止まる理由>` とし、読み手にとって何が良くなるかを
+  `reader_gain` に 1 句で書く。`reader_gain` を具体的に書けない案 (「自然になる」「読みやすくなる」だけのもの) は出さない
+- 情報を補わないと直せない、または直し方が複数ある → Tier 3
+- 同じ文が規範や textlint の検出にも当たっている → 両方を解消する書き換えを 1 件にまとめる。
+  親は `current` を順に置き換えるので、同じ文に 2 件あると後の 1 件が適用できない
 
 他人の発言の行: 書き手以外の人の意見・感想・活動の報告と分かる行は、文面を書き換える提案を出さない。
 署名 (`[名前.icon]`、行末の「— 名前」など) が付いた行、引用行 (`>`)、それらへの返信としてぶら下がる行が当たる。
@@ -251,6 +276,10 @@ category から対応する skill を `Skill` で読み込み:
 
 ## 出典
 
+- nanaism の yomiyasu v3.0.0 <https://github.com/nanaism/yomiyasu/releases/tag/v3.0.0> (MIT)
+  - 上から読んで読み手が止まる所を書き出してから直すことと、読みやすくなったと言えない案を採らないことを、Step 1 の通読と
+    Step 4 の `reader_gain` へ翻案した。yomiyasu はこの 2 つを、いもす研の記事
+    <https://imoz.jp/scraps/202610_humanizer.html> の進め方から取り入れている。
 - helpfeel/cosense-cli の「既存のページを書き直す時の心得」
   <https://github.com/helpfeel/cosense-cli/blob/main/skills/cosense/rewrite-page.md>
   - 心得 1 (事実の説明と誰かの発言を見分ける) と心得 2 (誰かの発言は書き換えない) を、Step 4 の「他人の発言の行」へ翻案した。
