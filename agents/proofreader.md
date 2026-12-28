@@ -140,7 +140,7 @@ medium から、 どの統合 skill を適用するか決める。 詳細は
 
 ### Step 4: 文章規範チェック (対応表を網羅視点でスキャン)
 
-medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
+medium に応じて `Skill` で `japanese-writer:japanese-tech-writing` を読み込み (`note` のときは、誤字と表記を除いて Tier 2 提案を抑制)。 `style_check.skill` が指定されていて medium=wiki/note なら、その skill も `Skill` で読み込む。 `japanese-writer:sanitize-artifacts` は全 medium で読み込む。
 
 `${CLAUDE_PLUGIN_ROOT}/skills/proofread/references/tier-classification.md` を `Read` し、「規範と Tier の対応」の表を上から順に、
 1 行ずつ本文に当てる。何を検出し、どの Tier にするかは、表とその注で決め、文書の種類による調整は本 Step の最後に行う。読み込まなかった skill の行は飛ばす。
