@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.1228.2](https://github.com/usadamasa/japanese-writer/compare/2026.1228.1...2026.1228.2) - 2026-12-28
+
+### Features
+- feat(evals): proofread の効果と費用を測る仕組みを足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/247
+- feat(proofread): 通読して読み手が止まる文を直す段を足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/248
+- feat: ふだんの推敲を軽い polish に替える by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/251
+
 ## [2026.1228.1](https://github.com/usadamasa/japanese-writer/compare/2026.1228.0...2026.1228.1) - 2026-12-28
 
 ### Features
