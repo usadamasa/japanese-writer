@@ -8,6 +8,10 @@ on:
       - synchronize
       - reopened
   merge_group:
+  # auto-merge-low が、main の最新の commit の ci-status-check を条件に読む
+  push:
+    branches:
+      - main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
