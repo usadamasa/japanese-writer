@@ -55,6 +55,23 @@ func TestJudgeTotalsBoundaries(t *testing.T) {
 	}
 }
 
+func TestChangedLines(t *testing.T) {
+	original := "# 題\n\n一行目｡\n二行目｡\n三行目｡\n"
+	tests := []struct {
+		name, revised string
+		want          float64
+	}{
+		{"句読点の字種と空行だけの違いは数えない", "# 題\n一行目。\n\n二行目。\n三行目。\n", 0},
+		{"書き換えた行を数える", "# 題\n\n一行目。\n別の文。\n三行目。\n", 0.25},
+		{"足しただけの行は数えない", "# 題\n\n前置き。\n一行目。\n二行目。\n三行目。\n", 0},
+	}
+	for _, tt := range tests {
+		if got := changedLines(original, tt.revised); got != tt.want {
+			t.Errorf("%s: %v, want %v", tt.name, got, tt.want)
+		}
+	}
+}
+
 func TestDecodeFindings(t *testing.T) {
 	// proofreader.md を Read した結果には同じキーの例が行番号付きで載る｡検出結果と取り違えない
 	doc := "33\t{\n34\t  \"tier1_applied\": [],\n35\t  \"tier2_proposals\": []\n36\t}"

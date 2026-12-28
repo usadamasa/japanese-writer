@@ -18,6 +18,7 @@ func (a *app) report() error {
 	var perRound []totals
 	all := newTotals()
 	turns := map[string][]int{}
+	changed := map[string][]float64{}
 	outcomes := map[string][]outcome{}
 	categories := map[string]int{}
 	var heavies []string
@@ -27,6 +28,10 @@ func (a *app) report() error {
 		t := newTotals()
 		roundOutcomes := map[string][]outcome{}
 		for _, d := range ds {
+			original, err := os.ReadFile(a.evals("corpus", d.ID+".md"))
+			if err != nil {
+				return err
+			}
 			for _, arm := range arms {
 				var r record
 				if err := readJSON(a.revisePath(round, arm, d.ID), &r); err != nil {
@@ -35,6 +40,7 @@ func (a *app) report() error {
 				t.Cost[arm] += r.CostUSD
 				turns[arm] = append(turns[arm], r.Turns)
 				denials += r.Denials
+				changed[arm] = append(changed[arm], changedLines(string(original), r.Output))
 				if r.Findings != nil {
 					countCategories(categories, *r.Findings)
 				}
@@ -80,8 +86,8 @@ func (a *app) report() error {
 		}
 		perRound = append(perRound, t)
 	}
-	for rival, os := range outcomes {
-		all.Rates[rival] = winRate(os)
+	for rival, o := range outcomes {
+		all.Rates[rival] = winRate(o)
 	}
 
 	var b strings.Builder
@@ -106,6 +112,16 @@ func (a *app) report() error {
 	}
 	fmt.Fprintf(&b, "\nターン数の中央値は A %.1f、B %.1f、C %.1f。道具の許可で断られた呼び出しは %d 回。\n",
 		median(turns["A"]), median(turns["B"]), median(turns["C"]), denials)
+	b.WriteString("\n## 直した量\n\n合否には使わない。意味の指摘が少ないのが、直していないためかを見る。\n\n| 対象 | 変わった行の割合の平均 | 1 行も変えなかった回数 |\n| --- | --- | --- |\n")
+	for _, arm := range arms {
+		untouched := 0
+		for _, c := range changed[arm] {
+			if c == 0 {
+				untouched++
+			}
+		}
+		fmt.Fprintf(&b, "| %s | %.0f%% | %d / %d |\n", arm, 100*mean(changed[arm]), untouched, len(changed[arm]))
+	}
 	b.WriteString("\n## C の重い指摘\n\n")
 	if len(heavies) == 0 {
 		b.WriteString("なし。\n")
