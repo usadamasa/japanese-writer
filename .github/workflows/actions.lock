@@ -4,7 +4,7 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/auto-merge-low.yaml':
-        - 'usadamasa/gh-manage@v2026.1228.9'
+        - 'usadamasa/gh-manage@v2026.1229.6'
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
@@ -95,9 +95,9 @@ dependencies:
             - 'determinatesystems/nix-installer-action@v23'
             - 'nicknovitski/nix-develop@v1.2.1'
             - 'nix-community/cache-nix-action@v7.0.2'
-    'usadamasa/gh-manage@v2026.1228.9':
-        ref: 'v2026.1228.9'
-        commit: 'sha1-c30bb5aa30bced243a75ff842d425b7bf3cafe99'
+    'usadamasa/gh-manage@v2026.1229.6':
+        ref: 'v2026.1229.6'
+        commit: 'sha1-ecaca1372a3667fffa38f19ad214823f1f8f4885'
         owner_id: 513226
         repo_id: 1390013800
         uses:
