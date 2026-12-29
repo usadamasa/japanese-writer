@@ -14,4 +14,4 @@ jobs:
       contents: read
       issues: read
       pull-requests: write
-    uses: usadamasa/gh-manage/.github/workflows/sync-pr-labels.yaml@v2026.1228.2
+    uses: usadamasa/gh-manage/.github/workflows/sync-pr-labels.yaml@v2026.1229.2
