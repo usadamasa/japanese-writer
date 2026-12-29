@@ -36,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
       - id: review
-        uses: usadamasa/gh-manage/actions/claude-review@v2026.1229.2
+        uses: usadamasa/gh-manage/actions/claude-review@v2026.1229.4
         with:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # 利用者の手元で動くもの: plugin の宣言、hook、script、writing-gate の Go、textlint の設定、jq
@@ -70,6 +70,6 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: usadamasa/gh-manage/actions/claude-review-post@v2026.1229.2
+      - uses: usadamasa/gh-manage/actions/claude-review-post@v2026.1229.4
         with:
           verdict: ${{ needs.judge.outputs.verdict }}

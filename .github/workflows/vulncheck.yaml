@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1229.2
+      - uses: usadamasa/gh-manage/actions/setup-nix@v2026.1229.4
 
       - name: Run govulncheck (symbol)
         run: task vulncheck
