@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026.1229.0](https://github.com/usadamasa/japanese-writer/compare/2026.1228.4...2026.1229.0) - 2026-12-29
+
+### Features
+- feat(setup): writing-gate を Release のビルド済みのバイナリから用意する by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/267
+- ci: 共有の action の固定先を gh-manage v2026.1229.2 へ進める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/269
+- ci: gh-manage の固定先を v2026.1229.4 へ進める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/270
+- ci: gh-manage の固定先を v2026.1229.6 へ進める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/271
+
 ## [2026.1228.4](https://github.com/usadamasa/japanese-writer/compare/2026.1228.3...2026.1228.4) - 2026-12-28
 
 ### Features
