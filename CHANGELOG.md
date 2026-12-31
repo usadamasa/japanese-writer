@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.1231.0](https://github.com/usadamasa/japanese-writer/compare/2026.1229.0...2026.1231.0) - 2026-12-31
+
+### Bug Fixes
+- ci: gh-manage の固定先を v2026.1231.0 へ進める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/278
+### Dependencies
+- build(deps): Bump nixpkgs from `23bf328` to `08188e7` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/276
+
 ## [2026.1229.0](https://github.com/usadamasa/japanese-writer/compare/2026.1228.4...2026.1229.0) - 2026-12-29
 
 ### Features
