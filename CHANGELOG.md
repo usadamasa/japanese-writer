@@ -1,5 +1,20 @@
 # Changelog
 
+## [2027.0102.0](https://github.com/usadamasa/japanese-writer/compare/2026.1231.0...2027.0102.0) - 2027-01-02
+
+### Bug Fixes
+- fix: prepare-data.sh の比較と stamp の書き込みの間の競合を塞ぐ by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/280
+### Documentation
+- docs: 出典の『数学文章作法 推敲編』に出版社と年を足す by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/279
+- docs: actions-lock の検証は task で通せない例外だと書く by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/281
+### Dependencies
+- build(deps): Bump patch-go from `e555d0d` to `ecaca13` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/285
+- build(deps): Bump nixpkgs from `08188e7` to `c4761e9` by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/287
+- build(deps): Bump usadamasa/gh-manage from 2026.1228.19 to 2027.0102.0 in the gh-manage group by @dependabot[bot] in https://github.com/usadamasa/japanese-writer/pull/286
+### Other
+- ci: gh-manage の固定先を v2027.0102.0 へ進める by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/282
+- ci: Dependabot が gh-manage の更新を毎日見る by @usadamasa in https://github.com/usadamasa/japanese-writer/pull/284
+
 ## [2026.1231.0](https://github.com/usadamasa/japanese-writer/compare/2026.1229.0...2026.1231.0) - 2026-12-31
 
 ### Bug Fixes
