@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
 
       # ビルドの step には token が渡らない。platforms は action の既定 (scripts/release-checksums.sh の PLATFORMS と同じ)
-      - uses: usadamasa/gh-manage/actions/release-go-binaries@v2026.1228.19
+      - uses: usadamasa/gh-manage/actions/release-go-binaries@v2027.0102.0
         with:
           tag: ${{ needs.tagpr.outputs.tag }}
           packages: |
