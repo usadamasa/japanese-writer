@@ -398,6 +398,53 @@ EOF
   assert_current_artifacts
 }
 
+# mock_old_build_after_cmp TIMES -> 置いた writing-gate の比較が済んだ直後に、古いバージョンのビルドが
+# 自分のバイナリと stamp を上書きする。割り込むのは最初の TIMES 回だけ
+mock_old_build_after_cmp() {
+  printf '%s\n' "$1" >"$WORKDIR/old-builds-left"
+  cat >"$MOCK_PATH/cmp" <<'EOF'
+#!/bin/bash
+"$SHARED_WRAP/cmp" "$@"
+status=$?
+left=$(cat "$WORKDIR/old-builds-left")
+if [ "${!#}" = "$DATA/bin/writing-gate" ] && [ "$status" -eq 0 ] && [ "$left" -gt 0 ]; then
+  echo "$((left - 1))" >"$WORKDIR/old-builds-left"
+  for name in writing-gate .inputs.cksum; do
+    echo "old $name" >"$DATA/bin/$name.old"
+    chmod +x "$DATA/bin/$name.old"
+    "$SHARED_WRAP/mv" -f "$DATA/bin/$name.old" "$DATA/bin/$name"
+  done
+fi
+exit "$status"
+EOF
+  chmod +x "$MOCK_PATH/cmp"
+}
+
+@test "比較と stamp の書き込みの間に古いビルドがバイナリを置いても、今の成果物を置き直して 0 で終わる" {
+  mock_old_build_after_cmp 1
+
+  run --separate-stderr "$SCRIPT_PATH"
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$WORKDIR/old-builds-left")" -eq 0 ]
+  assert_current_artifacts
+}
+
+@test "比較の後に上書きされ続けたら非 0 で終わり、古いバイナリに今の stamp を残さない。次の --if-stale が建て直す" {
+  mock_old_build_after_cmp 100
+
+  run --separate-stderr "$SCRIPT_PATH"
+
+  [ "$status" -ne 0 ]
+  [[ "$stderr" == *"ほかのビルド"* ]]
+  [ "$(cat "$DATA/bin/writing-gate")" = "old writing-gate" ]
+  [ ! -e "$DATA/bin/.inputs.cksum" ]
+
+  rm "$MOCK_PATH/cmp"
+  "$SCRIPT_PATH" --if-stale
+  assert_current_artifacts
+}
+
 # 複製と置き換えの間に、同じスクリプトのもう 1 回の実行が始まって終わる
 @test "textlint-run.sh の複製がほかのビルドと重なっても 0 で終わる" {
   cat >"$MOCK_PATH/cp" <<'EOF'
