@@ -63,6 +63,8 @@ Go は nixpkgs のバージョンが修正バージョンに届かない間、in
 jv も devShell の Go でビルドする。
 
 CI と同じ確認は task で手元でも通せる。
+例外は actions-lock の検証 (CI の `actions-lock` job) で、task は無い。
+手元で確かめるときは `github-ops:using-gh-actions-lock` skill に従い `gh actions-lock --verify` を実行する。
 
 | コマンド | 内容 |
 | ---- | ---- |
