@@ -11,10 +11,14 @@ updates:
 
   # Dependabot は `uses:` のタグと actions.lock の SHA を同じ commit で上げるので、
   # CI の actions-lock ジョブ (`gh actions-lock --verify`) を通る。
+  # usadamasa/gh-manage のリリースを翌日までに受け取れるよう、毎日見て cooldown から外す。
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      exclude:
+        - usadamasa/gh-manage*
     groups:
       gh-manage:
         patterns:
