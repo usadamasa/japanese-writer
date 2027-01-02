@@ -291,8 +291,16 @@ for ((i = 0; i < PLACE_ATTEMPTS; i++)); do
     # stamp は再ビルドの判定にだけ使う。古いバイナリに新しい stamp が付くと次の --if-stale が
     # ビルドを省くので、バイナリを確かめてから書く。逆の組み合わせは、ビルドし直すだけで害はない
     printf '%s\n' "$inputs" >"$STAMP" || die "stamp を書けません: $STAMP"
-    say "検証 ok: process-leak を検出しました (errors=$errors): $GATE"
-    exit 0
+    # 比較と stamp の書き込みの間にほかのビルドがバイナリを置くと、古いバイナリに今の stamp が付く。
+    # stamp を書いた後にもう 1 回比べ、違っていたら stamp を消して置き直す
+    if cmp -s "$WORK_DIR/writing-gate" "$GATE"; then
+      say "検証 ok: process-leak を検出しました (errors=$errors): $GATE"
+      exit 0
+    fi
+    rm -f "$STAMP" || die "stamp を消せません: $STAMP"
   fi
 done
+# ここへ来るのは最後の比較が合わなかったときで、stamp は残っていてもほかのビルドのもの。
+# 消しておけば、どちらのバイナリが残っていても次の --if-stale が建て直す
+rm -f "$STAMP" || die "stamp を消せません: $STAMP"
 die "ほかのビルドに上書きされ続けて、今のバージョンの成果物を置けませんでした: $BIN_DIR"
