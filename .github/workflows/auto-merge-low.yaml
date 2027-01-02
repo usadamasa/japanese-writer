@@ -41,7 +41,7 @@ jobs:
       pull-requests: write
       statuses: read
     steps:
-      - uses: usadamasa/gh-manage/actions/auto-merge-low@v2026.1229.6
+      - uses: usadamasa/gh-manage/actions/auto-merge-low@v2027.0102.0
         with:
           mode: ${{ vars.AUTO_MERGE_LOW }}
           client-id: ${{ vars.TAGPR_CLIENT_ID }}

@@ -135,7 +135,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - id: build
-        uses: usadamasa/gh-manage/actions/release-go-binaries@v2026.1228.19
+        uses: usadamasa/gh-manage/actions/release-go-binaries@v2027.0102.0
         with:
           upload: false
           packages: |
